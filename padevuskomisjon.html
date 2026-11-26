@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pädevuskomisjon | Eesti Õdede Liit</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg width='370' height='478' viewBox='0 0 370 478' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M198.64 202.8C177.88 227.92 152.92 270.48 123.82 299.7C95.16 328.51 62.5 344.38 25.93 317.98C9.87 301.36 0 278.71 0 253.77C0 228.83 10.35 205.12 27.09 188.38C43.83 171.64 66.96 161.29 92.49 161.29C94.73 161.34 96.96 161.43 99.23 161.53C135.65 163.21 184.45 192.56 198.65 202.8H198.64Z' fill='%23FF0E12'/%3E%3Cpath d='M369.93 253.77C369.92 279.23 356.39 301.96 350.19 310.87C323.05 345.99 308.25 364.82 276.6 401.8C263.58 416.98 247.72 435.25 226.99 458.93C204.76 484.34 165.24 484.36 143.01 458.96C122.87 435.97 101.2 411.14 92.09 400.52C74.08 379.51 61.53 364.34 49.1 348.77L25.94 317.99C62.51 344.4 95.17 328.52 123.83 299.71C152.93 270.49 177.89 227.93 198.65 202.81C233.54 167.18 260.12 162.41 277.45 161.31C328.54 161.31 369.94 202.71 369.94 253.79Z' fill='%23FF0E12'/%3E%3Ccircle cx='87.97' cy='69.56' r='69.56' fill='%23FF0E12'/%3E%3Ccircle cx='281.95' cy='69.56' r='69.56' fill='%23FF0E12'/%3E%3C/svg%3E">
+<style>
+/* VOICE: the committee chair's console — precise, warm, quietly impressive
+   IDEA: a docket of three trays, then each case laid on the table like a dossier
+   PICTURE: the level ladder Õde 3 → Eriõde 5 with pins for "taotles" and "hindajad", plus a live criteria checklist
+   COLOUR/TYPE: Taotlejate Haldus palette — #141416 night, EÕL rose gradient, green/amber/red verdicts; system UI type
+   LAYOUT: sticky header + stat tiles, three tray cards, full-screen dossier with rules drawer */
+:root{--bg:#141416;--panel:#1d1d21;--panel2:#24242a;--line:#32323a;--fg:#ececf1;--muted:#8d8d99;
+ --acc:#ff6b9d;--acc2:#c44569;--blue:#7c8cf0;--ok:#5fd38a;--warn:#ffa94d;--bad:#ff6b6b}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden}
+button,select,textarea,input{font:inherit;color:inherit}
+button{font-size:13px;font-weight:500;color:#fff;border:0;border-radius:9px;padding:7px 13px;cursor:pointer;background:linear-gradient(135deg,var(--acc),var(--acc2));transition:transform .12s,box-shadow .12s,background .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover{transform:translateY(-1px);box-shadow:0 4px 14px #ff6b9d40}
+button.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--fg)}
+button.ghost:hover{box-shadow:none;border-color:#4a4a55}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#3a3a44;border-radius:5px}
+/* header */
+header{position:sticky;top:0;z-index:6;background:rgba(20,20,22,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hin{max-width:1400px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.ring{position:relative;width:46px;height:46px}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:700}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cl{font-size:12px;color:var(--muted);margin-right:4px}.cl.bad{color:var(--bad)}
+/* stats */
+.wrap{max-width:1400px;margin:0 auto;padding:16px 20px 80px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:border-color .15s,transform .15s;position:relative;overflow:hidden}
+.stat:hover{border-color:#4a4a55;transform:translateY(-1px)}
+.stat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c,var(--acc));opacity:.85}
+.stat .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.stat .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .v small{font-size:13px;color:var(--muted);font-weight:400}
+.stat .mb{height:4px;border-radius:3px;background:#ffffff10;margin-top:6px;overflow:hidden}.stat .mb i{display:block;height:100%;background:var(--c);transition:width .5s}
+/* trays */
+.tray{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;box-shadow:0 0 0 1px transparent,0 -1px 0 var(--c) inset;scroll-margin-top:90px}
+.th{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 60%)}
+.th .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.th h2{font-size:15px;font-weight:650}
+.th .n{font:600 12px ui-monospace,monospace;color:var(--muted)}
+.th em{margin-left:auto;font-style:normal;color:var(--muted);font-size:12px}
+.th .tb{height:4px;width:110px;border-radius:3px;background:#ffffff10;overflow:hidden}.th .tb i{display:block;height:100%;background:var(--c);transition:width .5s}
+.r{display:grid;grid-template-columns:18px 22px 34px minmax(170px,1.5fr) minmax(120px,1fr) minmax(120px,1fr) 170px 118px;gap:12px;align-items:center;padding:8px 16px;border-bottom:1px solid #26262c;transition:background .15s,opacity .25s}
+.r:last-child{border-bottom:0}.r:hover{background:#1b1b20}
+.r.cur{background:#ff6b9d12;box-shadow:inset 3px 0 0 var(--acc)}
+.r.done{opacity:.42}.r.done .nm span{text-decoration:line-through;text-decoration-color:#5fd38a88}
+.r.over{box-shadow:inset 0 2px 0 var(--warn)}
+.hd{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding-block:6px;background:#18181c}
+.grip{cursor:grab;color:#4a4a55;text-align:center;user-select:none}
+.ck{width:17px;height:17px;accent-color:var(--ok);cursor:pointer}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 70% 62%),hsl(calc(var(--h) + 40) 60% 45%))}
+.nm{all:unset;cursor:pointer;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
+.nm span{overflow:hidden;text-overflow:ellipsis}.nm:hover{color:var(--acc)}
+.nm:focus-visible{outline:2px solid var(--acc);border-radius:4px}
+.nf{color:var(--bad);font-size:10px}
+.as{display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;color:#cfcfd8;font-size:13px}
+.as i{font:600 10px ui-monospace,monospace;color:var(--muted);font-style:normal}
+.lvp{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.pill{border-radius:6px;padding:2px 7px;font-weight:600;font-size:11.5px;background:#7c8cf026;color:var(--blue)}
+.pill.ok{background:#5fd38a1f;color:var(--ok)}.pill.warn{background:#ffa94d1f;color:var(--warn)}.pill.bad{background:#ff6b6b22;color:var(--bad)}
+.lvp .ar{color:#4a4a55}
+select.gs{background:#111114;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12px;width:100%;color:var(--muted)}
+.drop{padding:6px;text-align:center;color:#4a4a55;font-size:12px}
+details.pend{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+details.pend summary{cursor:pointer;padding:12px 16px;font-size:13px;color:var(--muted)}
+.help{color:#5d5d68;font-size:12px;margin-top:14px;text-align:center}
+kbd{font:11px ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--fg)}
+.empty{padding:50px;text-align:center;color:var(--muted)}
+/* dossier view */
+#view{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;flex-direction:column}
+#view.on{display:flex}
+.vbar{display:flex;gap:8px 10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:rgba(29,29,33,.95)}
+.who{font-weight:700;font-size:15px;line-height:1.2}.meta{color:var(--muted);font-size:12px}
+.sp{flex:1}.pos{font:600 12px ui-monospace,monospace;color:var(--muted)}
+.vf{display:inline-flex;gap:4px}
+.vf b{font:600 11px ui-monospace,monospace;padding:3px 8px;border-radius:6px;background:#7c8cf01a;color:var(--blue);cursor:pointer}
+.vf b.on{background:var(--acc);color:#fff}
+#vbody{flex:1;position:relative;overflow:auto}
+#vbody.doc{background:#2a2a30}
+#vbody iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.page{max-width:860px;margin:20px auto;background:#fff;color:#1a1d23;padding:44px 56px;border-radius:4px;font:15px/1.6 Calibri,Arial,sans-serif}
+.vmsg{padding:60px 20px;text-align:center;color:var(--muted)}
+.dos{max-width:1060px;margin:0 auto;padding:clamp(20px,3vw,40px) 24px 60px;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.dos.l{animation-name:riseL}.dos.r2{animation-name:riseR}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes riseL{from{opacity:0;transform:translateX(-28px)}}
+@keyframes riseR{from{opacity:0;transform:translateX(28px)}}
+.hero{display:flex;align-items:center;gap:18px;margin-bottom:24px;flex-wrap:wrap}
+.hero .av{width:64px;height:64px;font-size:22px;box-shadow:0 8px 30px hsl(var(--h) 70% 50% / .35)}
+.hero h2{font-size:clamp(30px,4vw,46px);line-height:1.02;letter-spacing:-.025em}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;border-radius:20px;padding:3px 10px;background:var(--panel2);border:1px solid var(--line);color:#cfcfd8}
+.tag.ok{border-color:#5fd38a55;color:var(--ok)}.tag.warn{border-color:#ffa94d55;color:var(--warn)}.tag.bad{border-color:#ff6b6b55;color:var(--bad)}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.box2{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.box2 h3{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.box2 h3 button{margin-left:auto;font-size:11.5px;padding:4px 9px;text-transform:none;letter-spacing:0}
+/* ladder */
+.ladder{position:relative;padding:44px 4px 66px}
+.rail{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;position:relative}
+.step{height:10px;border-radius:5px;background:#ffffff10;position:relative}
+.step.fill{background:linear-gradient(90deg,#7c8cf055,#7c8cf0)}
+.step span{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.step.hit span{color:var(--fg);font-weight:600}
+.sepr{position:absolute;top:-6px;bottom:-6px;left:50%;width:1px;background:var(--line)}
+.pin{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;transition:left .7s cubic-bezier(.2,.8,.2,1)}
+.pin b{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pin i{width:2px;height:14px}
+.pin.req b{background:var(--blue);color:#0d1030}.pin.req i{background:var(--blue)}
+.pin.got{top:auto;bottom:0;flex-direction:column-reverse}.pin.got i{height:8px}
+.pin.got b{background:var(--c);color:#111}.pin.got i{background:var(--c)}
+.verdict{margin-top:6px;font-size:15px;font-weight:600}
+.verdict small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+.asg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.asg div{background:var(--panel2);border-radius:10px;padding:8px 11px;font-size:13px}
+.asg label{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.asg small{color:var(--ok)}
+/* criteria */
+.crit{display:flex;flex-direction:column;gap:6px}
+.cr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;transition:border-color .2s,background .2s}
+.cr.y{border-color:#5fd38a66;background:#5fd38a0f}.cr.n{border-color:#ff6b6b66;background:#ff6b6b0f}.cr.q{border-color:#ffa94d66;background:#ffa94d0f}
+.cst{min-width:122px;justify-content:center;flex-direction:column;gap:0;padding:6px 10px;font-size:12.5px;font-weight:600;background:#111114;border:1px solid var(--line);color:var(--muted)}
+.cst:hover{box-shadow:none;border-color:#4a4a55}.cst i{font-style:normal;font-size:10px;font-weight:500;opacity:.8}
+.cr.y .cst{background:#5fd38a22;color:var(--ok);border-color:#5fd38a66}.cr.n .cst{background:#ff6b6b22;color:var(--bad);border-color:#ff6b6b66}.cr.q .cst{background:#ffa94d22;color:var(--warn);border-color:#ffa94d66}
+.cev{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.45}
+.tri{display:flex;gap:3px}
+.tri button{width:30px;height:28px;padding:0;justify-content:center;background:#111114;border:1px solid var(--line);color:var(--muted);font-size:13px}
+.tri button:hover{box-shadow:none}
+.cr.y .tri .y{background:var(--ok);color:#06210f;border-color:var(--ok)}
+.cr.n .tri .n{background:var(--bad);color:#2a0606;border-color:var(--bad)}
+.cr.q .tri .q{background:var(--warn);color:#2a1806;border-color:var(--warn)}
+.cmeter{display:flex;gap:4px;margin-top:10px}.cmeter i{flex:1;height:5px;border-radius:3px;background:#ffffff12;transition:background .3s}
+.cmeter i.y{background:var(--ok)}.cmeter i.n{background:var(--bad)}.cmeter i.q{background:var(--warn)}
+.ta{width:100%;min-height:70px;field-sizing:content;resize:vertical;border-radius:12px;padding:12px 14px;font-size:15.5px;line-height:1.6;background:#111114;border:1px solid var(--line)}
+.ta:focus{outline:none;border-color:var(--acc)}
+.ta.prob{background:#ffa94d0d;border-color:#ffa94d44;color:#ffd8a8}
+.files{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.files button{padding:11px 18px;font-size:14px}
+.files a{font:600 10.5px ui-monospace,monospace;color:var(--blue);background:#7c8cf01a;border-radius:5px;padding:2px 7px;text-decoration:none}
+.stack{display:flex;flex-direction:column;gap:14px}
+/* profile sections */
+.full{grid-column:1/-1}
+.pts{display:flex;flex-direction:column;gap:10px}
+.pt label{display:flex;justify-content:space-between;font-size:12.5px;color:#cfcfd8;margin-bottom:4px}
+.pt label b{font-variant-numeric:tabular-nums}
+.pt .tr{position:relative;height:12px;border-radius:6px;background:#ffffff0d;overflow:visible}
+.pt .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#7c8cf088,#7c8cf0);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.pt.ok .tr i{background:linear-gradient(90deg,#5fd38a66,var(--ok))}.pt.no .tr i{background:linear-gradient(90deg,#ff6b6b66,var(--bad))}
+.pt .tr em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;opacity:.7;border-radius:1px}
+.pt .tr em::after{content:attr(data-l);position:absolute;top:-16px;left:50%;transform:translateX(-50%);font:600 10px ui-monospace,monospace;color:var(--muted);white-space:nowrap;font-style:normal}
+.pt small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+.asr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.asr div{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55}
+.asr h4{font-size:12px;color:var(--muted);margin-bottom:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.asr h4 b{color:var(--fg)}
+.quote{background:#7c8cf00d;border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.fu{display:flex;flex-direction:column;gap:6px}
+.fu div{background:var(--panel2);border-radius:10px;padding:8px 11px;font-size:13px}
+.fu small{color:var(--muted);font-size:11.5px;display:block;margin-top:2px}
+details.box2>summary{cursor:pointer;list-style:none;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
+details.box2>summary::before{content:"▸";transition:transform .2s;color:var(--acc)}
+details.box2[open]>summary::before{transform:rotate(90deg)}
+details.box2[open]>summary{margin-bottom:10px}
+.rt{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid #26262c;font-size:13px}
+.rt:last-child{border:0}
+.rt p{color:#cfcfd8}.rt p b{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-bottom:2px}
+.sum3{display:flex;gap:5px;margin-left:auto;text-transform:none;letter-spacing:0}
+.flag{color:var(--warn);font-size:12px}
+#q{width:250px;background:#111114;border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:13px;color:var(--fg)}
+#q:focus,#fq:focus{outline:none;border-color:var(--acc)}
+.fr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.fr.on,.fr:hover{background:#ff6b9d18}
+.fr .meta2{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+mark{background:#ff6b9d44;color:inherit;border-radius:3px;padding:0 1px}
+.al{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #26262c}
+.al small{color:var(--muted);font-size:12px;white-space:nowrap}
+.al.park b{color:var(--blue)}
+.asf{display:inline-flex;align-items:center;gap:6px;background:#7c8cf026;color:var(--blue);border-radius:20px;padding:4px 6px 4px 11px;font-size:12.5px;font-weight:600}
+.asf button{padding:1px 7px;background:none;color:var(--blue);font-size:14px}.asf button:hover{box-shadow:none}
+/* rules drawer */
+#rules{position:fixed;top:0;right:0;bottom:0;width:min(500px,94vw);z-index:25;background:#18181c;border-left:1px solid var(--line);box-shadow:-30px 0 60px rgba(0,0,0,.5);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#rules.on{transform:none}
+.rh{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.rh h3{font-size:16px;flex:1}
+.rtabs{display:flex;flex-wrap:wrap;gap:5px;padding:12px 16px 4px}
+.rtabs button{font-size:12px;padding:5px 11px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.rtabs button:hover{box-shadow:none;color:var(--fg)}
+.rtabs button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.rbody{flex:1;overflow:auto;padding:14px 18px 30px;font-size:15px;line-height:1.65}
+.rbody .ttl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc);font-weight:700;margin:14px 0 4px}
+.rbody .li{display:block;padding-left:16px;position:relative}.rbody .li::before{content:"";position:absolute;left:2px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.rbody .ex{display:block;padding:2px 0 6px 16px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.rbody .ex::before{content:'→ ';color:var(--blue)}
+.rbody .nr{display:block;padding:8px 12px;margin:6px 0;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.rbody textarea{width:100%;min-height:62vh;background:#111114;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13.5px;line-height:1.55}
+.rnote{color:var(--muted);font-size:11.5px;padding:8px 18px 14px;border-top:1px solid var(--line)}
+
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 12px 12px;margin-bottom:14px;white-space:normal}
+.cc{display:grid;grid-template-columns:1fr 78px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #26262c;font-size:13px}
+.cc i{font-style:normal;color:var(--muted);font-size:11px;margin-left:6px}
+.cc input{background:#111114;border:1px solid var(--line);border-radius:7px;padding:4px 6px;text-align:right;width:100%}
+.ctot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.ctot b{font-size:24px;background:linear-gradient(135deg,var(--acc),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ctot span{display:flex;gap:4px;flex-wrap:wrap}
+.ctot em{font-style:normal;font-size:11.5px;border-radius:20px;padding:2px 8px;background:#ffffff0d;color:var(--muted);transition:.2s}
+.ctot em.y{background:#5fd38a22;color:var(--ok)}
+body.rOn .wrap,body.rOn .dos{padding-right:min(520px,42vw)}
+/* modal, gate, toast */
+.modal,.gate{position:fixed;inset:0;background:rgba(8,8,10,.75);display:none;align-items:flex-start;justify-content:center;padding:7vh 16px;z-index:30}
+.modal.on,.gate.on{display:flex}
+.gate{align-items:center;z-index:40;background:radial-gradient(800px 500px at 50% -10%,#ff6b9d2a,transparent),#101012f7}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(760px,100%);max-height:86vh;overflow:auto;padding:20px;animation:rise .2s ease-out}
+.gate .box{width:min(390px,100%);text-align:center;padding:32px 30px}
+.gate .box button{width:100%;justify-content:center;padding:11px;margin-top:8px}
+.gate h3{font-size:21px;margin:14px 0 6px}
+.box h3{font-size:16px;margin-bottom:6px}.box p{color:var(--muted);margin:4px 0 12px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.dz{border:1.5px dashed #44444f;border-radius:12px;padding:28px;text-align:center;color:var(--muted);transition:.15s}
+.dz.hov{border-color:var(--acc);background:#ff6b9d10;color:var(--fg)}
+.fl{margin-top:12px;font-size:13px}
+.fl div{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.fl select{background:#111114;border:1px solid var(--line);border-radius:7px;padding:4px}
+.okc{color:var(--ok)}.warnc{color:var(--warn)}
+#impTa{width:100%;min-height:240px;background:#111114;border:1px solid var(--line);border-radius:10px;padding:10px;font:12.5px/1.45 ui-monospace,monospace}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;z-index:50;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.r{grid-template-columns:22px 32px minmax(0,1fr) 110px}.grip,.c-a,.c-l{display:none}body.rOn .wrap,body.rOn .dos{padding-right:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="gate on" id="gate"><div class="box">
+  <svg width="44" height="57" viewBox="0 0 370 478" fill="none" aria-hidden="true"><path d="M198.64 202.8C177.88 227.92 152.92 270.48 123.82 299.7C95.16 328.51 62.5 344.38 25.93 317.98C9.87 301.36 0 278.71 0 253.77C0 228.83 10.35 205.12 27.09 188.38C43.83 171.64 66.96 161.29 92.49 161.29C94.73 161.34 96.96 161.43 99.23 161.53C135.65 163.21 184.45 192.56 198.65 202.8H198.64Z" fill="#E1101A"/><path d="M369.93 253.77C369.92 279.23 356.39 301.96 350.19 310.87C323.05 345.99 308.25 364.82 276.6 401.8C263.58 416.98 247.72 435.25 226.99 458.93C204.76 484.34 165.24 484.36 143.01 458.96C122.87 435.97 101.2 411.14 92.09 400.52C74.08 379.51 61.53 364.34 49.1 348.77L25.94 317.99C62.51 344.4 95.17 328.52 123.83 299.71C152.93 270.49 177.89 227.93 198.65 202.81C233.54 167.18 260.12 162.41 277.45 161.31C328.54 161.31 369.94 202.71 369.94 253.79Z" fill="#F45A4A"/><circle cx="87.97" cy="69.56" r="69.56" fill="#E1101A"/><circle cx="281.95" cy="69.56" r="69.56" fill="#F7A07F"/></svg>
+  <h3>Pädevuskomisjon</h3>
+  <p id="gMsg">Logi sisse oma Google'i kontoga.</p>
+  <button id="gLogin">Logi sisse Google'iga</button>
+  <button class="ghost" id="gOut" hidden>Logi välja</button>
+</div></div>
+
+<header><div class="hin">
+  <div class="brand">
+    <svg width="30" height="39" viewBox="0 0 370 478" fill="none" aria-hidden="true"><path d="M198.64 202.8C177.88 227.92 152.92 270.48 123.82 299.7C95.16 328.51 62.5 344.38 25.93 317.98C9.87 301.36 0 278.71 0 253.77C0 228.83 10.35 205.12 27.09 188.38C43.83 171.64 66.96 161.29 92.49 161.29C94.73 161.34 96.96 161.43 99.23 161.53C135.65 163.21 184.45 192.56 198.65 202.8H198.64Z" fill="#E1101A"/><path d="M369.93 253.77C369.92 279.23 356.39 301.96 350.19 310.87C323.05 345.99 308.25 364.82 276.6 401.8C263.58 416.98 247.72 435.25 226.99 458.93C204.76 484.34 165.24 484.36 143.01 458.96C122.87 435.97 101.2 411.14 92.09 400.52C74.08 379.51 61.53 364.34 49.1 348.77L25.94 317.99C62.51 344.4 95.17 328.52 123.83 299.71C152.93 270.49 177.89 227.93 198.65 202.81C233.54 167.18 260.12 162.41 277.45 161.31C328.54 161.31 369.94 202.71 369.94 253.79Z" fill="#F45A4A"/><circle cx="87.97" cy="69.56" r="69.56" fill="#E1101A"/><circle cx="281.95" cy="69.56" r="69.56" fill="#F7A07F"/></svg>
+    <div><h1>Pädevuskomisjon</h1><small id="sub">Eesti Õdede Liit</small></div>
+  </div>
+  <div class="ring" title="Läbitud"><svg width="46" height="46"><circle cx="23" cy="23" r="19" stroke="#ffffff14" stroke-width="5" fill="none"/><circle id="rg" cx="23" cy="23" r="19" stroke="url(#gr)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="119.4" style="transition:stroke-dashoffset .6s"/><defs><linearGradient id="gr"><stop offset="0" stop-color="#ff6b9d"/><stop offset="1" stop-color="#7c8cf0"/></linearGradient></defs></svg><b id="rp">0%</b></div>
+  <div class="tools">
+    <input type="search" id="q" placeholder="🔍 Otsi nime või hindajat…  ( / )" autocomplete="off">
+    <span class="cl" id="cl">⟳ Ühendan…</span>
+    <button id="bNext" title="Ava järgmine läbimata (N)">Järgmine ▸</button>
+    <button class="ghost" id="bAss">👥 Hindajad</button>
+    <button class="ghost" id="bRules">📘 Reeglid</button>
+    <button class="ghost" id="bImp">⇣ Impordi</button>
+    <button class="ghost" id="bFiles">📄 Aruanded</button>
+    <button class="ghost fsb" title="Täisekraan (F)">⛶ Täisekraan</button>
+    <button class="ghost" id="bOut" title="Logi välja">⎋</button>
+  </div>
+</div></header>
+<div class="wrap"><div class="stats" id="stats"></div><main id="main"><div class="empty">Laen andmeid…</div></main></div>
+
+<div id="view">
+  <div class="vbar">
+    <button class="ghost" id="vBack">← Nimekiri</button>
+    <button class="ghost" id="vPrev" title="Eelmine (←)">‹</button><span class="pos" id="vPos"></span><button class="ghost" id="vNext2" title="Järgmine (→)">›</button>
+    <div><div class="who" id="vWho"></div><div class="meta" id="vMeta"></div></div>
+    <span class="vf" id="vFiles"></span>
+    <span class="sp"></span>
+    <button class="ghost" id="vFind" title="Otsi nime ( / )">🔍</button>
+    <button class="ghost" id="vRules">📘 Reeglid</button>
+    <button class="ghost" id="vExt" title="Ava eraldi kaardis">↗</button>
+    <button class="ghost fsb" title="Täisekraan (F)">⛶</button>
+    <button id="vDone">✓ Läbitud → järgmine</button>
+  </div>
+  <div id="vbody"></div>
+</div>
+
+<aside id="rules" aria-label="Hindamise reeglid">
+  <div class="rh"><h3>📘 Hindamise reeglid</h3><button class="ghost" id="rEdit">✎ Muuda</button><button class="ghost" id="rClose">✕</button></div>
+  <div class="rtabs" id="rTabs"></div>
+  <div class="rbody" id="rBody"></div>
+  <div class="rnote">Nummerdatud read (1., 2., …) muutuvad taotleja lehel kontrollnimekirjaks. Muudatused salvestuvad pilve ainult sinule.</div>
+</aside>
+
+<div class="modal" id="mAss"><div class="box" style="width:min(600px,100%)">
+  <h3>Hindajad</h3>
+  <p><b>Näita</b> jätab nimekirja ainult selle hindaja taotlejad. <b>⏸ Hiljem</b> tõstab tema taotlejad lõppu eraldi raami (nt kui ta saabub hiljem) — „Järgmine“ jätab nad vahele, kuni vajutad <b>▶ Nüüd</b>.</p>
+  <div id="assList"></div>
+  <div class="row"><span class="sp"></span><button data-close>Valmis</button></div>
+</div></div>
+<div class="modal" id="mFind"><div class="box" style="width:min(520px,100%);padding:12px">
+  <input type="search" id="fq" placeholder="Kirjuta nimi…" autocomplete="off" style="width:100%;font-size:18px;padding:12px 14px;background:#111114;border:1px solid var(--line);border-radius:10px">
+  <div id="fres" style="margin-top:8px"></div>
+</div></div>
+<div class="modal" id="mImp"><div class="box">
+  <h3>Impordi profiilid ja tutvustused</h3>
+  <p>Kleebi siia ChatGPT vastus. Iga inimene algab reaga <b>### Eesnimi Perenimi</b>, selle all <b>Tutvustus:</b> ja <b>Probleemid:</b>. Sobib ka tabel (Nimi | Tutvustus | Probleemid).</p>
+  <div class="row" style="margin:0 0 10px"><button class="ghost" id="impFileB">📦 Vali profiilide JSON (ChatGPT)</button><input type="file" id="impFile" accept=".json" hidden><span class="flag" id="impFileS"></span></div>
+  <textarea id="impTa" placeholder="…või kleebi tekst siia"></textarea>
+  <div class="fl" id="impRes"></div>
+  <div class="row"><label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="impOver"> Kirjuta olemasolevad tutvustused üle</label><span class="sp"></span><button class="ghost" data-close>Sulge</button><button id="impGo">Impordi</button></div>
+</div></div>
+
+<div class="modal" id="mFiles"><div class="box">
+  <h3>Aruanded</h3>
+  <p>Lohista siia aruannete PDF-id või vali kaust. Seon nime järgi: failinimes ees- ja perekonnanimi. Failid salvestuvad selle arvuti brauserisse ja (linnukesega) sinu privaatsesse pilve.</p>
+  <div class="dz" id="dz">Lohista failid siia<div class="row" style="justify-content:center"><button class="ghost" id="bPick">Vali failid</button><button class="ghost" id="bDir">Vali kaust</button></div></div>
+  <input type="file" id="fIn" multiple hidden accept=".pdf,.docx,.png,.jpg,.jpeg,.txt">
+  <input type="file" id="dIn" webkitdirectory hidden>
+  <div class="row" style="margin-top:12px"><label style="font-size:13px"><input type="checkbox" id="upCloud" checked> ☁ Lae aruanded ka pilve (avanevad homme ka teises arvutis)</label><span class="sp"></span><button class="ghost" id="bDlAll">⇣ Lae kõik pilvest siia arvutisse</button></div>
+  <div class="flag" id="upS" style="margin-top:6px"></div>
+  <div class="fl" id="fl"></div>
+  <div class="row"><button class="ghost" id="bClrF">Eemalda aruanded sellest arvutist</button><span class="sp"></span><button data-close>Valmis</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="oneIn" hidden accept=".pdf,.docx,.png,.jpg,.jpeg,.txt">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBPQV_qyQ7VPaSihy0BzMDj7hg4GZ1GOT8",
+  authDomain: "ena-haldus.firebaseapp.com",
+  projectId: "ena-haldus",
+  storageBucket: "ena-haldus.firebasestorage.app",
+  messagingSenderId: "265471709414",
+  appId: "1:265471709414:web:d3b16502bcf47730ef6b27"
+};
+const OMANIKUD = ['serli.raudseping@gmail.com'];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const LV=['Õde 3','Õde 4','Õde 5','Eriõde 3','Eriõde 4','Eriõde 5'];
+const rank=l=>LV.indexOf(l)+1;
+const nameOf=a=>`${a.firstName||''} ${a.lastName||''}`.trim()||'(nimetu)';
+const ini=a=>((a.firstName||'?')[0]+(a.lastName||'')[0]).toUpperCase();
+const hue=a=>[...nameOf(a)].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
+const hhmm=()=>new Date().toLocaleTimeString('et-EE',{hour:'2-digit',minute:'2-digit'});
+const GROUPS=[
+  {k:'s',t:'OK',d:'said taotletud taseme',c:'#5fd38a',lab:'OK'},
+  {k:'l',t:'Said vähem, kui taotlesid',d:'madalam tase või „ei saa“',c:'#ff6b6b',lab:'Said vähem'},
+  {k:'a',t:'Arutamiseks',d:'lahtine, kõrgem tase või küsimus',c:'#ffa94d',lab:'Arutelu'}];
+/* ---------- rules (pre-filled; editable, saved to cloud) ---------- */
+const RT=['Üldine','Õde 3','Õde 4','Õde 5','Eriõde 3','Eriõde 4','Eriõde 5','Lisa 6'];
+const RDEF={
+'Üldine':`Kes saab taotleda
+• kõik Eestis tegutsevad õed, tasemetel III, IV ja V (õde või eriõde)
+• esmakordselt 5 aastat pärast õe diplomit, kui on vähemalt 2 täiskoormusega tööaastat
+• igal taotlejal peab eelneval perioodil olema vähemalt 2 täiskoormusega tööaastat ja kõik taseme eeldused täidetud
+• pikk eemalolek (LHP, haigusleht): võib taotleda, kui töökogemus vastab vähemalt 2 täiskoormusega aastale ja muud tegevused katavad eeldused; LHP aega tõendab tööandja kinnituskiri
+
+Hinnatav periood
+• oktoobris esitamisel: jooksev aasta + 4 eelnevat täisaastat
+• aprillis esitamisel: 5 eelnevat täisaastat, jooksvat aastat ei arvestata
+• oktoobri taotlus kehtib 5 aastat järgmise aasta 1. jaanuarist; aprilli taotlus 4,5 aastat 1. juulist
+
+Taotluse dokumendid
+• töö analüüs (Lisa 4), koolituste ja tegevuste ülevaade (Lisa 5)
+• tõend viimase 5 aasta tööstaaži kohta (tööandja kinnitus või töötamise registri väljavõte)
+• diplom (korduvtaotlejal eelmise pädevuse tunnistus), enesetäiendust tõendavad dokumendid
+• eesti keele oskus vähemalt B2, kui õpe ei toimunud eesti keeles
+
+Koolituspunktid lühidalt
+• 1 TP = 1 akadeemiline tund (45 min) koolitust
+• kõigil tasemetel 300 TP viie aasta kohta (≈ 60 TP aastas); erinevus on erialaste/toetavate jaotuses ja Lisa 6 mahus
+
+Komisjon
+• võib jätta taotluse menetlemata, kui nõuded pole täidetud`,
+'Õde 3':`Lisa 1 · kinnitatud 2.03.2023
+
+Eeldused
+• riiklikult tunnustatud õendusalane kõrgharidus VÕI õendusalane koolitus ja kutsekeskhariduse tunnistus/diplom
+• vähemalt 5 aastat kõrgkooli lõpetamisest VÕI 5 aastat eelmisest pädevuse hindamisest
+• tööalane täiendkoolitus; kutsealane töökogemus; tööanalüüs
+• kutsealase praktika juhendamine (kõrghariduse olemasolul)
+
+Hindamiskriteeriumid
+1. Töökogemus õena viimase 5 aasta jooksul vähemalt 2 täiskoormusega tööaasta mahus
+2. Koolitused 300 TP (60 TP aastas), sh vähemalt 200 TP kutse- ja erialased, kuni 100 TP toetavad
+3. Nõuetekohane tööanalüüs`,
+'Õde 4':`Lisa 1 · kinnitatud 2.03.2023
+
+Eeldused
+• riiklikult tunnustatud õendusalane kõrgharidus
+• kutsealane töökogemus; tööalane täiendkoolitus; kutsealase praktika juhendamine
+• osalemine kutsevaldkonna arendavates tegevustes; tööanalüüs
+
+Hindamiskriteeriumid
+1. Töökogemus õena viimase 5 aasta jooksul vähemalt 4 täiskoormusega tööaasta mahus
+2. Koolitused 300 TP, sh vähemalt 250 TP kutse- ja erialased, kuni 50 TP toetavad
+3. Lisa 6 punktidest 2–6 vähemalt 50 TP
+4. Viimase viie aasta nõuetekohane tööanalüüs`,
+'Õde 5':`Lisa 1 · kinnitatud 2.03.2023
+
+Eeldused
+• riiklikult tunnustatud õendusalane kõrgharidus ja magistrikraad
+• kutsealane töökogemus; tööalane täiendkoolitus
+• kutsealase praktika ja uurimistööde juhendamine, kutsevaldkonda arendavad tegevused
+• tööanalüüs
+
+Hindamiskriteeriumid
+1. Töökogemus õena viimase 5 aasta jooksul vähemalt 4 täiskoormusega tööaasta mahus
+2. Koolitused 300 TP, sh vähemalt 275 TP kutse- ja erialased, kuni 25 TP toetavad
+3. Lisa 6 punktidest 2–6 vähemalt 100 TP
+4. Viimase viie aasta nõuetekohane tööanalüüs`,
+'Eriõde 3':`Lisa 2 · kehtib alates 1.01.2025 (kinnitatud 21.07.2024)
+• Eriõde III hindamine toimub kuni 2027; üleminekuperiood lõpeb 2032
+
+Eeldused
+• kõrgharidus õena ja kutsealane töökogemus täiskoormusega vähemalt 5 aastat
+• osalemine kutse- ja erialavaldkonna arendavates tegevustes
+• tööalane täiendkoolitus; tööanalüüs
+
+Hindamiskriteeriumid
+1. Töökogemus õena viimase 5 aasta jooksul täiskoormusega, sh õena iseseisvate vastuvõttude tegemine
+2. Koolitused 300 TP, sh vähemalt 275 TP kutse- ja erialased ning 25 TP toetavad
+3. Lisa 6 punktidest 2–6 vähemalt 75 TP
+4. Viimase viie aasta nõuetekohane tööanalüüs
+
+Komisjoni kaalutlus
+• töökoormuse osas võib komisjon teha erisuse: kaalub, kui palju on end koolitanud, kuidas teeb iseseisvaid vastuvõtte ja millele tugineb`,
+'Eriõde 4':`Lisa 2 · kehtib alates 1.01.2025
+
+Eeldused
+• riiklikult tunnustatud õendusalane kõrgharidus ja eriõe õppe läbimine
+• eriõe õpe = aastane erialakoolitus tervishoiu kõrgkoolis 2006–2019 või alates 2020 terviseteaduse magistriõpe
+• kutse- ja erialane töökogemus; tööalane täiendkoolitus; praktika juhendamine
+• osalemine kutsevaldkonna arendavates tegevustes; tööanalüüs
+
+Hindamiskriteeriumid
+1. Töökogemus õena viimase 5 aasta jooksul vähemalt 4 täiskoormusega tööaasta mahus, sh eriõena iseseisvad vastuvõtud või eriõe väljaõpet eeldav ametikoht
+2. Koolitused 300 TP, sh vähemalt 275 TP kutse- ja erialased, kuni 25 TP toetavad
+3. Lisa 6 punktidest 2–6 vähemalt 75 TP
+4. Viimase viie aasta nõuetekohane tööanalüüs`,
+'Eriõde 5':`Lisa 2 · kehtib alates 1.01.2025
+
+Eeldused
+• õendusalane magistrikraad ja/või eriõe õppe läbimine
+• kutse- ja erialane töökogemus; tööalane täiendkoolitus
+• praktika JA/VÕI lõpu-, uurimis-, magistri- ja projektitööde juhendamine
+• osalemine kutsevaldkonna arendavates tegevustes; tööanalüüs
+
+Hindamiskriteeriumid
+1. Töökogemus eriõena viimase 5 aasta jooksul vähemalt 4 täiskoormusega tööaasta mahus
+2. Koolitused 300 TP, kõik kutse- ja erialased
+3. Lisa 6 punktidest 2–6 vähemalt 150 TP
+4. Viimase viie aasta nõuetekohane tööanalüüs`,
+'Lisa 6':`Lisa 6 · kuidas punkte lugeda (kinnitatud 2.03.2023)
+
+Kaks eri asja — ära sega
+• KOOLITUSED (Lisa 6 p 1) = õde ise õpib. Nõue kõigil tasemetel 300 TP viie aasta peale.
+→ Siin vaatame jaotust: kui palju on kutse- ja erialaseid ning kui palju toetavaid.
+• LISA 6 TEGEVUSED (p 2–6) = õde annab ise midagi edasi: koolitab, juhendab, uurib, kirjutab, arendab.
+→ See on Õde IV–V ja Eriõde nõue (50–150 TP). Õde III-l seda nõuet pole.
+→ Need punktid ei liitu koolituste 300 TP hulka, need on eraldi kast.
+
+Punkt 1 · Koolitused (õde õpib)
+• 1 akadeemiline tund (45 min) = 1 TP
+• Stažeerimine: 1 tund (60 min) = 1 TP
+→ Eesmärgipärane õppimine teises osakonnas või asutuses; vajab tõendit. NB! Siin on tund 60 min, mitte 45.
+• Õpingud: eriõe õpe 60 TP · magister 90 TP (1,5 a) või 120 TP (2 a) · doktor 240 TP · õe kõrgharidus kutsehariduse baasilt 120 TP
+→ Kraadiõppe liigitus (erialane või toetav) sõltub õppekava sisust; juhtimise suund on Lisa 6 järgi toetav.
+
+Erialane või toetav?
+• Toetavad: IT, võõrkeeled, pedagoogika, seadusandlus, juhtimine, sotsiaaltöö, massaaž
+→ Ka andmekaitse ja küberturve on toetavad. Eesti keel on riigikeel, seda ei loeta võõrkeeleks ega toetavaks koolituseks.
+• Vaimne tervis ja psühholoogia on ERIALASED, kui koolitab tervishoiuteenuse osutaja, õppeasutus või EÕL-i kooskõlastatud koolitaja
+• Toetavate ülempiir sõltub tasemest: Õde III ≤100 · Õde IV ≤50 · Õde V, Eriõde III–IV ≤25 · Eriõde V 0
+→ Toetavaid võib olla rohkem, kuid 300 TP hulka loetakse ainult lubatud osa (komisjoni tõlgendus, kontrolli üle).
+
+Punkt 2 · Koolitaja või korraldaja
+• Suuline ettekanne 45 min = 10 TP Eestis, 20 TP välismaal
+→ Õde ise esineb konverentsil, koolituspäeval, seminaril.
+• Stendiettekanne (poster) = 2 TP Eestis, 10 TP välismaal
+• Konverentsi korraldusmeeskond või töötoa/sessiooni juhtimine = 3 TP
+• EÕL koolituse või asutusesisese õppepäeva korraldamine, 1 päev = 5 TP
+→ Korraldamine tähendab programmi, esinejate ja logistika vedamist, mitte ainult osalemist.
+• Elanikkonnale suunatud koolitus/üritus = 5 TP
+→ Loeng koolis, terviseüritus, tervisepäev, rahvale suunatud nõustamisüritus — terviseedendus väljaspool oma igapäevatööd.
+• Ei loe: õppejõu töö töölepinguga; koolitamine, mis ongi õe põhitöö (koolitaja ametikoht)
+→ Tõend: päevakava, ettekanne, korraldaja tõend.
+
+Punkt 3 · Uurimistöö
+• Kaitsmiseni jõudnud lõputöö juhendamine = 10 TP · magistritöö = 15 TP
+• Uurimisrühmas osalemine 1 a = 12 TP · juhtimine 1 a = 24 TP
+• Magistritöö retsenseerimine = 20 TP · kaitsmiskomisjon 1 päev = 10 TP
+→ Ainult kaitsmiseni jõudnud tööd. Tõend: tiitellehe koopia või link, uurimistöö aruanne.
+
+Punkt 4 · Artiklid
+• Tervishoiualane kirjutis tervishoiuajakirjas/-lehes = 10 TP · üldajakirjanduses = 5 TP
+• Eestikeelne eelretsenseeritav tervishoiuajakiri = 20 TP · rahvusvaheline eelretsenseeritav = 60 TP · muu rahvusvaheline = 30 TP
+
+Punkt 5 · Juhendamine
+• Praktikandi või stažööri (uue töötaja) juhendamine: 1 tund = 0,1 TP juhendatava kohta
+→ Ehk 10 juhendamistundi = 1 TP. 75 TP ainult juhendamisega = 750 tundi.
+→ Juhendamine kuulub siia, MITTE koolituste alla. Tüüpiline viga: juhendamistunnid on Lisa 5-s kirjas koolitustena.
+• Tõend: käskkirja koopia, personaliosakonna väljavõte või õendusjuhi tõend
+
+Punkt 6 · Töörühmad
+• Üleriigiline töörühm (standardid, õigusaktid, juhised), tulemuse esitamisel 1 a = 20 TP
+• Raviasutuse eriala arendav töörühm (käskkirjaga) 1 a = 6 TP
+• Tõenduspõhise juhendi või töömaterjali koostamine = 3 TP
+• EÕL volikogus kinnitatud töörühm 1 a = 10 TP
+• Töörühma juhtimisel lisandub 5 TP
+→ Tõend: määramise alus, tööplaan või lõppkokkuvõte.
+
+Muud märkused
+• LHP aega tõendab tööandja kinnituskiri
+• Pikalt eemal olnu võib taotleda, kui töökogemus vastab vähemalt 2 täiskoormusega aastale ja muud tegevused katavad eeldused
+• Lisa 6 nõue on summa: kõiki tegevusi ei pea olema, kokku peab tulema nõutud TP`};
+let rTab='Üldine',rEditing=false;
+let asF='';
+let A=[],K={groups:{},order:[],done:{},intro:{},prob:{},rules:{},crit:{},files:{},later:{},gv:2},cur=null,me='',db=null;
+const FM=new Map(),P=new Map();
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+const cl=(t,bad)=>{const e=$('#cl');e.textContent=t;e.className='cl'+(bad?' bad':'')};
+
+/* ---------- local report files ---------- */
+let dbp=null;
+const idb=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('komisjon-pilv',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const fput=id=>idb().then(d=>{const t=d.transaction('files','readwrite').objectStore('files');FM.has(id)?t.put(FM.get(id),id):t.delete(id)}).catch(()=>{});
+async function floadAll(){try{const d=await idb();await new Promise(res=>{const c=d.transaction('files').objectStore('files').openCursor();c.onsuccess=()=>{const k=c.result;if(k){FM.set(k.key,k.value);k.continue()}else res()};c.onerror=res})}catch(e){}}
+
+/* ---------- grouping ---------- */
+const ready=a=>a.assessor1Received&&a.assessor2Received;
+function autoG(a){
+  const r=a.requestedLevel,d=a.assessorsDecision;
+  if(d==='Ei saa'||(rank(d)&&rank(r)&&rank(d)<rank(r)))return'l';
+  if(!d||d==='Lahtine'||(rank(d)&&rank(r)&&rank(d)>rank(r))||/\?|arut/i.test(a.notes||''))return'a';
+  return's';
+}
+const folderG=a=>{const fc=(P.get(a.id)||{}).folderClassification||'';return!fc?'':/^OK/i.test(fc)?'s':/madalam/i.test(fc)?'l':'a'};
+const grp=a=>{if(K.groups[a.id])return K.groups[a.id];const x=autoG(a),y=folderG(a);return x==='l'||y==='l'?'l':x==='a'||y==='a'?'a':'s'};
+function sorted(list){const ix=new Map(K.order.map((id,i)=>[id,i]));return list.slice().sort((x,y)=>(ix.has(x.id)?ix.get(x.id):1e6+(x.ord||0))-(ix.has(y.id)?ix.get(y.id):1e6+(y.ord||0)))}
+const parked=a=>!!((K.later||{})[a.assessor1]||(K.later||{})[a.assessor2]);
+const docket=()=>{const R=A.filter(ready),o=GROUPS.flatMap(g=>sorted(R.filter(a=>grp(a)===g.k)));return[...o.filter(a=>!parked(a)),...o.filter(parked)]};
+const vcls=a=>{const r=a.requestedLevel,d=a.assessorsDecision;if(!d)return'';if(d==='Ei saa'||(rank(d)&&rank(r)&&rank(d)<rank(r)))return'bad';if(d==='Lahtine'||d!==r)return'warn';return'ok'};
+
+/* ---------- cloud (own doc, owner only) ---------- */
+let kT=null;
+function saveK(){clearTimeout(kT);kT=setTimeout(()=>{db.collection('komisjon').doc('esitlus').set(JSON.parse(JSON.stringify(K))).then(()=>{kT=null;cl('☁ Pilves '+hhmm())}).catch(e=>{kT=null;cl('⚠ '+(e.code||e.message),1)})},500)}
+
+/* ---------- list ---------- */
+const av=a=>`<span class="av" style="--h:${hue(a)}">${esc(ini(a))}</span>`;
+function rowH(a,n){
+  const g=grp(a),c=vcls(a);
+  return `<div class="r${K.done[a.id]?' done':''}${cur===a.id?' cur':''}" draggable="true" data-id="${esc(a.id)}">
+   <span class="grip">⋮⋮</span>
+   <input type="checkbox" class="ck" data-done="${esc(a.id)}" ${K.done[a.id]?'checked':''} aria-label="Läbitud">
+   ${av(a)}
+   <button class="nm" data-card="${esc(a.id)}"><span>${esc(nameOf(a))}</span>${hasFile(a.id)?'':'<span class="nf" title="Aruanne puudub">●</span>'}</button>
+   <span class="as c-a"><i>I</i>${esc(a.assessor1)}</span>
+   <span class="as c-a"><i>II</i>${esc(a.assessor2)}</span>
+   <span class="lvp c-l"><span class="pill">${esc(a.requestedLevel||'—')}</span><span class="ar">→</span><span class="pill ${c}">${esc(a.assessorsDecision||'—')}</span></span>
+   <select class="gs" data-g="${esc(a.id)}" title="Tõsta teise raami">${GROUPS.map(G=>`<option value="${G.k}"${G.k===g?' selected':''}>${G.lab}</option>`).join('')}</select>
+  </div>`;
+}
+const HD='<div class="r hd"><span class="grip"></span><span>✓</span><span></span><span>Taotleja</span><span class="c-a">I hindaja</span><span class="c-a">II hindaja</span><span class="c-l">Taotles → hindajad</span><span>Raam</span></div>';
+let pendingRender=false;
+const typing=()=>{const e=document.activeElement;return e&&/INPUT|TEXTAREA|SELECT/.test(e.tagName)&&e.type!=='checkbox'};
+function render(){
+  const D=docket(),dn=D.filter(a=>K.done[a.id]).length,pct=D.length?dn/D.length:0;
+  $('#rg').style.strokeDashoffset=119.4*(1-pct);$('#rp').textContent=Math.round(pct*100)+'%';
+  $('#sub').textContent=`${new Date().toLocaleDateString('et-EE',{day:'numeric',month:'long',year:'numeric'})} · ${dn}/${D.length} läbitud`;
+  const P=A.filter(a=>!ready(a));
+  $('#stats').innerHTML=[{k:'',t:'Taotlejaid',v:D.length,c:'var(--acc)',x:dn,s:'läbitud '+dn},...GROUPS.map(G=>{const it=D.filter(a=>grp(a)===G.k),d=it.filter(a=>K.done[a.id]).length;return{k:G.k,t:G.lab,v:it.length,c:G.c,x:d,s:''}})]
+    .map(s=>`<div class="stat" style="--c:${s.c}" data-jump="${s.k}"><div class="l">${s.t}</div><div class="v">${s.v}<small> ${s.k?`· ${s.x} läbitud`:''}</small></div><div class="mb"><i style="width:${s.v?s.x/s.v*100:0}%"></i></div></div>`).join('');
+  if(!A.length){$('#main').innerHTML='<div class="empty">Taotlejaid pole pilves. Lae need Taotlejate Haldusest pilve.</div>';return}
+  const qq=norm($('#q').value);const hit=a=>(!qq||norm(nameOf(a)+' '+a.assessor1+' '+a.assessor2).includes(qq))&&(!asF||a.assessor1===asF||a.assessor2===asF);const Dn=D.filter(a=>!parked(a)),Dp=D.filter(parked);
+  $('#main').innerHTML=(asF?`<div style="margin-bottom:12px"><span class="asf">Hindaja: ${esc(asF)}<button id="asClr" title="Näita kõiki">✕</button></span></div>`:'')+GROUPS.map(G=>{const all=Dn.filter(a=>grp(a)===G.k),it=all.filter(hit),d=all.filter(a=>K.done[a.id]).length;if((qq||asF)&&!it.length)return'';
+    return `<section class="tray" id="tray-${G.k}" style="--c:${G.c}"><div class="th"><span class="dot"></span><h2>${G.t}</h2><span class="n">${d}/${all.length}</span><span class="tb"><i style="width:${all.length?d/all.length*100:0}%"></i></span><em>${G.d}</em></div>
+      <div>${it.length?HD+it.map(a=>rowH(a)).join(''):''}<div class="drop" data-g="${G.k}">${it.length?'':'Lohista taotleja siia'}</div></div></section>`}).join('')+
+   (()=>{const it=Dp.filter(hit);if(!it.length)return'';const names=Object.keys(K.later||{}).filter(n=>K.later[n]).join(', ');return `<section class="tray" id="tray-later" style="--c:#7c8cf0"><div class="th"><span class="dot"></span><h2>⏸ Hiljem</h2><span class="n">${it.filter(a=>K.done[a.id]).length}/${it.length}</span><em>ootab: ${esc(names)}</em></div><div>${HD+it.map(a=>rowH(a)).join('')}</div></section>`})()+(qq&&!D.some(hit)?`<div class="empty">„${esc($('#q').value)}“ — ei leidnud kedagi</div>`:'')+(P.length&&!qq?`<details class="pend"><summary>Hindamine pooleli (${P.length}) — tänases nimekirjas pole</summary>${P.map(a=>`<div class="r"><span></span><span></span>${av(a)}<span class="as">${esc(nameOf(a))}</span><span class="as c-a"><i>I</i>${esc(a.assessor1)} ${a.assessor1Received?'✓':'⏳'}</span><span class="as c-a"><i>II</i>${esc(a.assessor2)} ${a.assessor2Received?'✓':'⏳'}</span></div>`).join('')}</details>`:'')+
+   `<div class="help"><kbd>F</kbd> täisekraan · <kbd>/</kbd> otsi · <kbd>N</kbd> järgmine · <kbd>←</kbd><kbd>→</kbd> eelmine/järgmine · <kbd>D</kbd> läbitud · <kbd>R</kbd> reeglid · <kbd>Esc</kbd> tagasi</div>`;
+}
+function rerender(){if(typing()){pendingRender=true;return}render();if($('#view').classList.contains('on')&&vMode==='card'&&vA){const a=A.find(x=>x.id===vA.id);if(a)drawCard(a,true)}}
+document.addEventListener('focusout',()=>{if(pendingRender){pendingRender=false;setTimeout(rerender,0)}});
+
+/* ---------- dossier ---------- */
+let vA=null,vF=null,vMode='card',lastUrl=null,mam=null,pdfjs=null;
+const loadJs=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const getMam=()=>mam||(mam=loadJs('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js').then(()=>window.mammoth));
+const getPdf=()=>pdfjs||(pdfjs=loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js').then(()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib}));
+function bar(a,mode){
+  vMode=mode;$('#vWho').textContent=nameOf(a);
+  $('#vMeta').textContent=`I ${a.assessor1||'—'} · II ${a.assessor2||'—'}`;
+  const D=docket(),i=D.findIndex(x=>x.id===a.id);$('#vPos').textContent=i>=0?`${i+1}/${D.length}`:'';
+  $('#vBack').textContent=mode==='card'?'← Nimekiri':'← Toimik';$('#vExt').hidden=mode==='card';
+  $('#vDone').textContent=K.done[a.id]?'Järgmine ▸':'✓ Läbitud → järgmine';
+}
+function card(id,dir){
+  const a=A.find(x=>x.id===id);if(!a)return;
+  cur=id;render();
+  if(lastUrl){const u=lastUrl;setTimeout(()=>URL.revokeObjectURL(u),30000);lastUrl=null}
+  $('#vbody').className='';$('#vbody').scrollTop=0;drawCard(a,false,dir);$('#view').classList.add('on');
+  if($('#rules').classList.contains('on')&&RT.includes(a.requestedLevel)){rTab=a.requestedLevel;rEditing=false;drawRules()}
+}
+const rText=t=>t in (K.rules||{})?K.rules[t]:(RDEF[t]||'');
+const critOf=lvl=>rText(lvl).split('\n').map(l=>l.match(/^\s*(\d+)[.)]\s+(.+)/)).filter(Boolean).map(m=>m[2].trim());
+function ladder(a){
+  const r=rank(a.requestedLevel),d=a.assessorsDecision,dr=rank(d),c=vcls(a);
+  const col=c==='ok'?'var(--ok)':c==='bad'?'var(--bad)':'var(--warn)';
+  const x=n=>((n-.5)/6*100)+'%';
+  const verdict=!d?'Hindajate otsus puudub':d==='Ei saa'?'Hindajad: pädevust ei omistata':d==='Lahtine'?'Hindajad jätsid lahtiseks':dr===r?'Hindajad toetavad taotletud taset':dr<r?`Hindajad: ${r-dr} astme võrra madalam`:'Hindajad: kõrgem kui taotleti';
+  return `<div class="ladder">
+    <div class="rail">${LV.map((l,i)=>`<div class="step${r&&i<r?' fill':''}${i+1===r||i+1===dr?' hit':''}"><span>${l}</span>${i===3?'<em class="sepr"></em>':''}</div>`).join('')}</div>
+    ${r?`<div class="pin req" style="left:${x(r)}"><b>Taotles</b><i></i></div>`:''}
+    ${dr?`<div class="pin got" style="left:${x(dr)};--c:${col}"><b>Hindajad</b><i></i></div>`:''}
+  </div><div class="verdict" style="color:${col}">${verdict}<small>${esc(a.requestedLevel||'—')} → ${esc(d||'—')}</small></div>`;
+}
+const NEEDS={'Õde 3':[200,100,0],'Õde 4':[250,50,50],'Õde 5':[275,25,100],'Eriõde 3':[275,25,75],'Eriõde 4':[275,25,75],'Eriõde 5':[300,0,150]};
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isNaN(n)?null:n};
+function probDef(a){const pr=P.get(a.id)||{};return [a.notes,...(pr.reviewNotes||[])].filter(Boolean).filter((x,i,arr)=>arr.indexOf(x)===i).join('\n\n')}
+function ptsH(a,pr){
+  const rp=pr.reportedPoints||[];if(!rp.length)return'';
+  const g=k=>{const r=rp.find(x=>x.category.startsWith(k));return r?{v:num(r.value),c:r.comment||''}:{v:null,c:''}};
+  const eri=g('Kutse- ja erialased'),toe=g('Toetavad'),l6=g('Kutsealaste tegevuste TP kokku');
+  const tot=(eri.v||0)+(toe.v||0),nd=NEEDS[a.requestedLevel]||[0,0,0];
+  const bar=(lab,v,max,line,ll,good,cm)=>v===null?'':`<div class="pt ${good===null?'':good?'ok':'no'}"><label><span>${lab}</span><b>${String(v).replace('.',',')} TP</b></label><div class="tr"><i style="width:${Math.min(100,v/max*100)}%"></i>${line?`<em style="left:${Math.min(100,line/max*100)}%" data-l="${ll}"></em>`:''}</div>${cm?`<small>${esc(cm.slice(0,220))}${cm.length>220?'…':''}</small>`:''}</div>`;
+  const M=Math.max(320,tot,eri.v||0)*1.05;
+  return `<div class="box2"><h3>Punktid aruandest · nõue ${esc(a.requestedLevel||'')}</h3><div class="pts">
+    ${bar('Koolitused kokku',tot,M,300,'300',tot>=300,'')}
+    ${bar('Kutse- ja erialased',eri.v,M,nd[0],'≥'+nd[0],eri.v===null?null:eri.v>=nd[0],eri.c)}
+    ${bar('Toetavad',toe.v,M,null,'',toe.v===null?null:(toe.v<=nd[1]||tot-nd[1]>=300),toe.c?toe.c:(nd[1]<100?`arvesse kuni ${nd[1]} TP`:''))}
+    ${nd[2]?bar('Lisa 6 tegevused (p 2–6)',l6.v,Math.max(nd[2]*1.6,l6.v||0)*1.05,nd[2],'≥'+nd[2],l6.v===null?null:l6.v>=nd[2],l6.c):''}
+  </div><details style="margin-top:12px"><summary style="cursor:pointer;color:var(--blue);font-size:12.5px">ⓘ Mida need read tähendavad</summary><div style="font-size:13px;color:#cfcfd8;line-height:1.6;margin-top:6px">
+    <b>Koolitused kokku</b> — õde ise õppis; nõue 300 TP viie aasta peale (≈60 TP aastas).<br>
+    <b>Kutse- ja erialased</b> — tervishoiu ja õendusega seotud koolitused; valge joon näitab taseme miinimumi.<br>
+    <b>Toetavad</b> — IT, keeled, juhtimine, pedagoogika, seadusandlus jms; 300 hulka loetakse ainult taseme lubatud osa${nd[1]<100?` (siin kuni ${nd[1]} TP)`:''}.<br>
+    ${nd[2]?`<b>Lisa 6 tegevused</b> — õde annab ise edasi: ettekanded, juhendamine (10 h = 1 TP), artiklid, uurimistöö, töörühmad; eraldi kast, ei liitu 300-ga.`:'<b>Õde III</b> — Lisa 6 tegevuste nõuet ei ole.'}
+  </div></details></div>`;
+}
+function profH(a,pr){
+  if(!pr||!Object.keys(pr).length)return'';
+  const as=(pr.assessors||[]).filter(x=>x.reason||x.proposedLevel||x.selectedOpinion);
+  const rf=pr.reportFinalDecision||{},fu=pr.followUpRequests||[],ac=pr.assessorComments||[];
+  const cnt={};ac.forEach(c=>cnt[c.rating]=(cnt[c.rating]||0)+1);
+  const rc=r=>/^Vastab/.test(r)?'ok':/Ei vasta/.test(r)?'bad':/täpsust/.test(r)?'warn':'';
+  return `${as.length?`<div class="box2 full"><h3>Hindajate põhjendused</h3><div class="asr">${as.map(x=>`<div><h4><b>${x.role===1?'I':'II'} · ${esc(x.name||'')}</b>${x.proposedLevel||x.selectedOpinion?`<span class="pill">${esc(x.proposedLevel||x.selectedOpinion)}</span>`:''}</h4>${esc(x.reason||'—')}</div>`).join('')}</div></div>`:''}
+  ${rf.reason?`<div class="box2 full"><h3>Aruande lõppotsuse lahter${rf.levelAsWrittenOrSelected?` · <span class="pill">${esc(rf.levelAsWrittenOrSelected)}</span>`:''}</h3><div class="quote">${esc(rf.reason)}</div></div>`:''}
+  ${fu.length?`<div class="box2 full"><h3>Järelpäringud · ${fu.length}</h3><div class="fu">${fu.map(f=>`<div>${esc(f.question||'')}<small>${f.asked?'küsitud '+esc(f.asked):''}${f.answered?' · vastatud '+esc(f.answered):''}${f.status?` · <span class="pill ${/vastas/i.test(f.status)?'ok':'warn'}">${esc(f.status)}</span>`:''}</small></div>`).join('')}</div></div>`:''}
+  ${ac.length?`<details class="box2 full"><summary>Tööanalüüsi hinnang · ${ac.length} punkti<span class="sum3">${Object.entries(cnt).map(([k,v])=>`<span class="pill ${rc(k)}">${esc(k)} ${v}</span>`).join('')}</span></summary>${ac.map(c=>`<div class="rt"><span><span class="pill ${rc(c.rating)}">${esc(c.rating||'—')}</span></span><p><b>${esc(c.topic||'')}</b>${esc(c.comment||'')}</p></div>`).join('')}</details>`:''}`;
+}
+function autoCrit(a,txt){
+  const pr=P.get(a.id);if(!pr)return{s:'',e:'Aruande profiil puudub (impordi JSON)'};
+  const rp=pr.reportedPoints||[],ac=pr.assessorComments||[],rn=(pr.reviewNotes||[]).join(' ');
+  const g=k=>{const r=rp.find(x=>x.category.startsWith(k));return r?num(r.value):null};
+  const nd=NEEDS[a.requestedLevel]||[0,0,0],f=v=>String(v).replace('.',',');
+  const rate=r=>/^Vastab/.test(r||'')?'y':/Ei vasta/.test(r||'')?'n':/täpsust/i.test(r||'')?'q':'';
+  if(/töökogemus/i.test(txt)){
+    const c=ac.find(x=>/^Üldandmed/.test(x.topic||''));let st=c?rate(c.rating):'';
+    const warn=/staaž|töökogemus|koormus|täiskoormus|vastuvõt/i.test(rn);if(st==='y'&&warn)st='q';
+    const ev=(warn?rn.match(/[^.]*(staaž|töökogemus|koormus|täiskoormus|vastuvõt)[^.]*\./i)?.[0]:'')||(c?.comment||'');
+    return{s:st,e:(c?`Hindaja: ${c.rating}. `:'')+ev.slice(0,190)+(ev.length>190?'…':'')};
+  }
+  if(/koolitused/i.test(txt)){
+    const eri=g('Kutse- ja erialased'),toe=g('Toetavad');if(eri===null)return{s:'',e:'Punktid aruandes puuduvad'};
+    const cnt=Math.min(toe||0,nd[1]),tot=eri+cnt,ok=eri>=nd[0]&&tot>=300;
+    return{s:ok?'y':'n',e:`Erialased ${f(eri)} TP (vaja ≥${nd[0]}) · toetavad ${f(toe||0)} TP${(toe||0)>nd[1]?`, arvesse ${nd[1]}`:''} → kokku arvesse ${f(Math.round(tot*10)/10)} / 300 TP`};
+  }
+  if(/lisa 6/i.test(txt)){
+    const l6=g('Kutsealaste tegevuste TP kokku');if(l6===null)return{s:'',e:'Lisa 6 punktid aruandes puuduvad'};
+    return{s:l6>=nd[2]?(/Lisategevuste ridade summa/i.test(rn)?'q':'y'):'n',e:`Lisa 6 tegevused ${f(l6)} TP / nõue ${nd[2]} TP`+(/Lisategevuste ridade summa/i.test(rn)?' · NB! ridade summa ei klapi kogusummaga':'')};
+  }
+  if(/tööanalüüs/i.test(txt)){
+    const rel=ac.filter(x=>!/Ei kohaldu|Vali hinnang/.test(x.rating||''));if(!rel.length)return{s:'',e:'Tööanalüüsi hinnang puudub'};
+    const n=rel.filter(x=>rate(x.rating)==='n').length,q=rel.filter(x=>rate(x.rating)==='q').length,y=rel.filter(x=>rate(x.rating)==='y').length;
+    const bad=rel.find(x=>rate(x.rating)!=='y');
+    return{s:n?'n':q?'q':'y',e:`${y}/${rel.length} punkti vastab`+(bad?` · ${bad.rating}: ${(bad.topic||'').replace(/^Taotleja /,'').slice(0,80)}`:'')};
+  }
+  return{s:'',e:''};
+}
+const SL={y:'✓ Vastab',q:'? Täpsustada',n:'✕ Ei vasta','':'— Andmed puuduvad'};
+function critH(a){
+  const cs=critOf(a.requestedLevel),man=(K.crit[a.id]||{});
+  if(!cs.length)return `<p style="color:var(--muted);font-size:13px">Taseme ${esc(a.requestedLevel||'—')} nõudeid pole reeglites. Ava 📘 Reeglid → ✎ Muuda.</p>`;
+  const rows=cs.map((c,i)=>{const au=autoCrit(a,c),m=man[i],st=m||au.s;return{c,i,au,m,st}});
+  return `<div class="crit">${rows.map(r=>`<div class="cr ${r.st}"><div><div>${esc(r.c)}</div>${r.au.e?`<small class="cev">${esc(r.au.e)}</small>`:''}</div>
+     <button class="cst" data-cr="${esc(a.id)}" data-i="${r.i}" data-auto="${r.au.s}" title="Klõps muudab käsitsi">${SL[r.st]}${r.m?'<i>käsitsi</i>':''}</button></div>`).join('')}</div>
+    <div class="cmeter">${rows.map(r=>`<i class="${r.st}"></i>`).join('')}</div>`;
+}
+function drawCard(a,quiet,dir){
+  vA=a;vF=null;bar(a,'card');$('#vFiles').innerHTML='';
+  const fs=filesOf(a.id),G=GROUPS.find(x=>x.k===grp(a));
+  const pr=P.get(a.id)||{};const prob=a.id in K.prob?K.prob[a.id]:probDef(a);const intro=a.id in K.intro?K.intro[a.id]:(pr.background||'');
+  const keep=quiet?$('#vbody').scrollTop:0;
+  $('#vbody').innerHTML=`<div class="dos${quiet?'" style="animation:none':dir<0?' l':dir>0?' r2':''}">
+   <div class="hero">${av(a)}<div><h2>${esc(nameOf(a))}</h2><div class="tags">
+     <span class="tag ${G.k==='s'?'ok':G.k==='l'?'bad':'warn'}">${G.lab}</span>
+     ${a.membership==='jah'?'<span class="tag ok">EÕL liige</span>':a.membership==='ei'?'<span class="tag">Pole liige</span>':''}
+     ${a.regTime?`<span class="tag">Esitatud ${esc(a.regTime.split(' ')[0])}</span>`:''}
+     ${K.done[a.id]?'<span class="tag ok">✓ Läbitud</span>':''}</div></div></div>
+   <div class="grid">
+     <div class="stack">
+       <div class="box2"><h3>Tutvustus${fs.some(f=>/\.pdf$/i.test(f.name))?`<button class="ghost" data-pull="${esc(a.id)}">↧ Võta aruandest</button>`:''}</h3>
+         <textarea class="ta" data-intro="${esc(a.id)}" placeholder="Töökoht, ametikoht, haridus, staaž, põhitegevused…">${esc(intro)}</textarea></div>
+       <div class="box2"><h3>Probleemid</h3><textarea class="ta prob" data-prob="${esc(a.id)}" placeholder="Mis vajab arutamist…">${esc(prob)}</textarea></div>
+       <div class="box2"><h3>Aruanne</h3><div class="files">${fs.map((f,j)=>`<button class="${j?'ghost':''}" data-file="${esc(a.id)}" data-i="${j}">📄 ${j?esc(f.name):'Ava aruanne'}${f.rec?'':' ☁'}</button>`).join('')}${fs.length?'':`<button class="ghost" data-pick="${esc(a.id)}">+ Lisa aruanne sellest arvutist</button>`}
+         ${(a.docs||[]).map((d,k)=>`<a href="${esc(d.url)}" target="_blank" rel="noopener" title="Algfail ENA-s, ${esc(d.time)}">ENA ${k+1}·${esc((d.url.split('.').pop()||'').slice(0,5))}</a>`).join('')}</div></div>
+     </div>
+     <div class="stack">
+       <div class="box2"><h3>Tase</h3>${ladder(a)}
+         <div class="asg"><div><label>I hindaja</label>${esc(a.assessor1||'—')} ${a.assessor1Date?`<small>✓ ${esc(a.assessor1Date)}</small>`:''}</div><div><label>II hindaja</label>${esc(a.assessor2||'—')} ${a.assessor2Date?`<small>✓ ${esc(a.assessor2Date)}</small>`:''}</div></div></div>
+       <div class="box2"><h3>Nõuded · ${esc(a.requestedLevel||'—')}<button class="ghost" data-rules="${esc(a.requestedLevel||'')}">📘 Ava reeglid</button></h3>${critH(a)}</div>
+       ${ptsH(a,pr)}
+     </div>
+     ${profH(a,pr)}
+   </div></div>`;
+  if(quiet)$('#vbody').scrollTop=keep;
+}
+async function pull(id){
+  let f=(FM.get(id)||[]).find(x=>/\.pdf$/i.test(x.name));if(!f){const m=((K.files||{})[id]||[]).find(x=>/\.pdf$/i.test(x.n));if(!m)return;try{f=await fetchCloud(id,m)}catch(e){toast('Pilvest laadimine ebaõnnestus');return}}
+  const ta=document.querySelector(`[data-intro="${CSS.escape(id)}"]`);ta.placeholder='Loen aruannet…';
+  try{
+    const lib=await getPdf(),pdf=await lib.getDocument({data:await f.blob.arrayBuffer()}).promise;let txt='';
+    for(let p=1;p<=Math.min(2,pdf.numPages);p++){const c=await (await pdf.getPage(p)).getTextContent();let line='',lastY=null;
+      for(const it of c.items){const y=Math.round(it.transform[5]);if(lastY!==null&&Math.abs(y-lastY)>3){txt+=line.trim()+'\n';line=''}line+=it.str+' ';lastY=y}txt+=line.trim()+'\n\n'}
+    txt=txt.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+    if(!txt){toast('Aruandes pole loetavat teksti (skaneeritud?)');return}
+    ta.value=(ta.value?ta.value+'\n\n':'')+txt.slice(0,2500);K.intro[id]=ta.value;saveK();ta.focus();
+  }catch(e){toast('Aruande lugemine ebaõnnestus')}
+}
+async function openFile(id,i){
+  const a=A.find(x=>x.id===id),it=filesOf(id)[i];if(!a||!it)return;
+  let f=it.rec;if(!f){toast('Laen aruannet pilvest…');try{f=await fetchCloud(id,it.meta)}catch(e){toast('Pilvest laadimine ebaõnnestus');return}i=filesOf(id).findIndex(x=>x.name===f.name)}
+  vA=a;vF=f;bar(a,'file');
+  const fs=filesOf(id);$('#vFiles').innerHTML=fs.length>1?fs.map((x,j)=>`<b class="${j===i?'on':''}" data-file="${esc(id)}" data-i="${j}" title="${esc(x.name)}">${j+1}</b>`).join(''):'';
+  const b=$('#vbody');b.className='doc';b.scrollTop=0;
+  if(lastUrl){const u=lastUrl;setTimeout(()=>URL.revokeObjectURL(u),30000);lastUrl=null}
+  if(/\.docx$/i.test(f.name)){b.innerHTML='<div class="page" style="color:#888">Laen…</div>';
+    Promise.all([getMam(),f.blob.arrayBuffer()]).then(([m,buf])=>m.convertToHtml({arrayBuffer:buf})).then(r=>{if(vF===f)b.innerHTML=`<div class="page">${r.value}</div>`}).catch(()=>{b.innerHTML='<div class="vmsg">DOCX-i kuvamine ebaõnnestus. Salvesta PDF-ina.</div>'})}
+  else{lastUrl=URL.createObjectURL(f.blob);b.innerHTML='<iframe title="Aruanne"></iframe>';b.firstChild.src=lastUrl}
+}
+function hide(){$('#view').classList.remove('on');$('#vbody').innerHTML='';render();const r=document.querySelector('.r.cur');if(r&&r.scrollIntoView)r.scrollIntoView({block:'center'})}
+const back=()=>{if(vMode==='file'&&vA)card(vA.id);else hide()};
+function step(d){const D=docket(),i=D.findIndex(a=>a.id===cur);const n=D[i+d];if(n)card(n.id,d)}
+function next(){const D=docket(),ci=D.findIndex(a=>a.id===cur);const n=D.slice(ci+1).find(a=>!K.done[a.id])||D.find(a=>!K.done[a.id]);if(n)card(n.id,1);else{hide();toast('Kõik läbitud ✓')}}
+
+/* ---------- files ---------- */
+function match(name){const fn=' '+norm(name.replace(/\.[^.]+$/,''))+' ';let best=null,bs=0;
+  for(const a of A){const t=norm(nameOf(a)).split(' ').filter(x=>x.length>1);if(!t.length)continue;const hit=t.filter(x=>fn.includes(' '+x+' ')).length;if(hit===t.length&&hit>bs){best=a;bs=hit}}return best}
+const log=[];
+function attach(id,rec){const arr=FM.get(id)||[];if(arr.some(x=>x.name===rec.name))return;arr.push(rec);arr.sort((x,y)=>/lisa/i.test(x.name)-/lisa/i.test(y.name));FM.set(id,arr);fput(id)}
+function addFiles(files){for(const f of files){if(/^[.~]/.test(f.name))continue;const a=match(f.name),rec={name:f.name,type:f.type,blob:f};if(a){attach(a.id,rec);queueUp(a.id,rec)}log.push({name:f.name,id:a?a.id:null,rec})}renderFl();render()}
+/* --- cloud copies of report files (chunked into owner-only Firestore docs) --- */
+const readAB=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsArrayBuffer(b)});
+const toB64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const fromB64=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const hsh=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+function filesOf(id){
+  const loc=FM.get(id)||[],cl=(K.files&&K.files[id])||[];
+  const out=loc.map(r=>({name:r.name,rec:r,cloud:cl.some(c=>c.n===r.name)})).concat(cl.filter(c=>!loc.some(r=>r.name===c.n)).map(c=>({name:c.n,meta:c,cloud:true})));
+  return out.sort((x,y)=>/lisa/i.test(x.name)-/lisa/i.test(y.name));
+}
+const hasFile=id=>filesOf(id).length>0;
+let upQ=[],upBusy=false,upDone=0;
+function queueUp(id,rec,force){if(!force&&!$('#upCloud').checked)return;if(((K.files||{})[id]||[]).some(c=>c.n===rec.name))return;if(upQ.some(([i,r])=>i===id&&r.name===rec.name))return;upQ.push([id,rec]);runUp()}
+async function runUp(){
+  if(upBusy)return;upBusy=true;
+  while(upQ.length){const [id,rec]=upQ.shift();
+    $('#upS').textContent=`☁ Laen pilve: ${rec.name} · järjekorras ${upQ.length}`;
+    try{const buf=new Uint8Array(await readAB(rec.blob)),CH=675000,n=Math.max(1,Math.ceil(buf.length/CH)),key=id+'_'+hsh(rec.name);
+      for(let c=0;c<n;c++)await db.collection('komisjon').doc(`f_${key}_${c}`).set({d:toB64(buf.subarray(c*CH,(c+1)*CH))});
+      K.files=K.files||{};K.files[id]=[...(K.files[id]||[]).filter(x=>x.n!==rec.name),{n:rec.name,k:key,c:n,s:buf.length,t:rec.type||''}];saveK();upDone++;if($('#mFiles').classList.contains('on')&&!upQ.length)renderFl();
+    }catch(e){$('#upS').textContent='⚠ Pilve laadimine katkes: '+(e.code||e.message);upBusy=false;return}}
+  upBusy=false;$('#upS').textContent=`☁ Pilves olemas: ${Object.values(K.files||{}).reduce((s,a)=>s+a.length,0)} faili`;renderFl();render();
+}
+async function fetchCloud(id,m){
+  const parts=[];for(let c=0;c<m.c;c++){const d=await db.collection('komisjon').doc(`f_${m.k}_${c}`).get();if(!d.exists)throw new Error('osa puudub');parts.push(fromB64(d.data().d))}
+  const rec={name:m.n,type:m.t,blob:new Blob(parts,{type:m.t||'application/pdf'})};attach(id,rec);return rec;
+}
+async function dlAll(){
+  const todo=[];for(const [id,arr] of Object.entries(K.files||{}))for(const m of arr)if(!(FM.get(id)||[]).some(r=>r.name===m.n))todo.push([id,m]);
+  if(!todo.length){$('#upS').textContent='Kõik pilve aruanded on juba selles arvutis olemas ✓';return}
+  let i=0;for(const [id,m] of todo){$('#upS').textContent=`⇣ Laen pilvest ${++i}/${todo.length}: ${m.n}`;try{await fetchCloud(id,m)}catch(e){$('#upS').textContent='⚠ '+(e.code||e.message);return}}
+  $('#upS').textContent=`✓ ${todo.length} aruannet laaditi pilvest siia arvutisse`;renderFl();render();
+}
+function renderFl(){
+  const opts=id=>'<option value="">— seo käsitsi —</option>'+A.slice().sort((x,y)=>nameOf(x).localeCompare(nameOf(y),'et')).map(a=>`<option value="${esc(a.id)}"${a.id===id?' selected':''}>${esc(nameOf(a))}</option>`).join('');
+  const miss=docket().filter(a=>!hasFile(a.id));
+  const D=docket(),inCl=D.filter(a=>((K.files||{})[a.id]||[]).length).length,locOnly=D.filter(a=>(FM.get(a.id)||[]).some(r=>!((K.files||{})[a.id]||[]).some(c=>c.n===r.name)));
+  const cloudLine=`<p style="margin-top:4px;font-size:14px">${inCl===D.length?`<span class="okc">☁ Pilves: ${inCl} / ${D.length} taotleja aruanded — homme teises arvutis olemas ✓</span>`:`<span class="warnc">☁ Pilves: ${inCl} / ${D.length} taotleja aruanded.</span>`}${locOnly.length?` <span class="warnc">${locOnly.length} taotleja aruanne on ainult selles arvutis.</span> <button id="upMissing" style="margin-left:6px">☁ Lae need pilve</button>`:''}</p>`;
+  $('#fl').innerHTML=log.map((l,i)=>`<div><span class="${l.id?'okc':'warnc'}">${l.id?'✓':'?'} ${esc(l.name)}</span><select data-as="${i}">${opts(l.id)}</select></div>`).join('')+
+   cloudLine+`<p style="margin-top:8px">${miss.length?`<span class="warnc">Aruanne puudub (${miss.length}): ${miss.map(a=>esc(nameOf(a))).join(', ')}</span>`:'<span class="okc">Kõigil tänastel taotlejatel on aruanne olemas.</span>'}</p>`;
+}
+function reassign(i,id){const l=log[i];if(l.id){const arr=(FM.get(l.id)||[]).filter(x=>x.name!==l.name);arr.length?FM.set(l.id,arr):FM.delete(l.id);fput(l.id)}l.id=id||null;if(id)attach(id,l.rec);renderFl();render()}
+let oneFor=null;const pickOne=id=>{oneFor=id;$('#oneIn').value='';$('#oneIn').click()};
+
+/* ---------- import intros ---------- */
+function parseIntros(txt){
+  const out=[];txt=String(txt).replace(/\r/g,'');
+  const tbl=txt.split('\n').filter(l=>/^\s*\|/.test(l)&&!/^\s*\|[\s|:-]+\|\s*$/.test(l));
+  if(tbl.length>1){for(const l of tbl){const c=l.split('|').slice(1,-1).map(x=>x.trim());if(!c[0]||/^nimi$/i.test(c[0]))continue;out.push({name:c[0].replace(/\*\*/g,''),intro:c[1]||'',prob:c[2]||''})}return out}
+  const blocks=txt.split(/\n(?=\s*(?:#{1,4}\s|\*\*[^*\n]+\*\*\s*$|Nimi:))/i);
+  for(let b of blocks){b=b.trim();if(!b)continue;const lines=b.split('\n');
+    const name=lines.shift().replace(/^#{1,4}\s*|^Nimi:\s*|\*\*/gi,'').replace(/^\d+[.)]\s*/,'').trim();
+    const body=lines.join('\n');
+    const m=body.match(/tutvustus\s*:?\s*\**\s*([\s\S]*?)(?=\n\s*\**\s*probleem|$)/i),q=body.match(/probleem\w*\s*:?\s*\**\s*([\s\S]*)$/i);
+    out.push({name,intro:(m?m[1]:body).replace(/\*\*/g,'').trim(),prob:q?q[1].replace(/\*\*/g,'').trim():''})}
+  return out.filter(x=>x.name);
+}
+function doImport(){
+  const rows=parseIntros($('#impTa').value),over=$('#impOver').checked;let ok=0;const miss=[];
+  for(const r of rows){const a=match(r.name);if(!a){miss.push(r.name);continue}ok++;
+    if(r.intro&&(over||!K.intro[a.id]))K.intro[a.id]=r.intro;
+    if(r.prob&&!/^(puudu\w*|pole|ei ole|-|—)\.?$/i.test(r.prob)){const base=a.id in K.prob?K.prob[a.id]:(a.notes||'');if(!base.includes(r.prob))K.prob[a.id]=base?base+'\n\n'+r.prob:r.prob}}
+  saveK();render();
+  $('#impRes').innerHTML=rows.length?`<p class="okc">✓ Seotud ${ok} inimest.</p>`+(miss.length?`<p class="warnc">Ei leidnud nime järgi (${miss.length}): ${miss.map(esc).join(', ')}</p>`:''):'<p class="warnc">Ei leidnud ühtegi inimest. Kontrolli, et iga nimi oleks eraldi real ### ees.</p>';
+}
+
+/* ---------- rules drawer ---------- */
+const CALC=[['Praktikandi/stažööri juhendamine (tundi)',0.1],['Suuline ettekanne Eestis',10],['Suuline ettekanne välismaal',20],['Stendiettekanne Eestis',2],['Stendiettekanne välismaal',10],['Konverentsi korraldus / töötoa juhtimine',3],['Õppepäeva korraldamine (päeva)',5],['Elanikkonna koolitus/üritus',5],['Lõputöö juhendamine',10],['Magistritöö juhendamine',15],['Uurimisrühmas osalemine (aastat)',12],['Uurimisrühma juhtimine (aastat)',24],['Magistritöö retsenseerimine',20],['Kaitsmiskomisjon (päeva)',10],['Kirjutis tervishoiuajakirjas/-lehes',10],['Kirjutis üldajakirjanduses',5],['Eelretsenseeritud artikkel (EE)',20],['Eelretsenseeritud artikkel (rahvusv.)',60],['Muu rahvusvaheline artikkel',30],['Üleriigiline töörühm (aastat)',20],['Asutuse töörühm (aastat)',6],['Juhendi/töömaterjali koostamine',3],['EÕL töörühm (aastat)',10],['Töörühma juhtimine (lisa)',5]];
+const NEED=[['Õde 4',50],['Eriõde 3',75],['Eriõde 4',75],['Õde 5',100],['Eriõde 5',150]];
+let calcV={};
+function calcH(){
+  const tot=Math.round(CALC.reduce((s,[,k],i)=>s+(+calcV[i]||0)*k,0)*10)/10;
+  return `<div class="calc"><span class="ttl">Lisa 6 kalkulaator (punktid 2–6)</span>
+   ${CALC.map(([n,k],i)=>`<label class="cc"><span>${n}<i>× ${String(k).replace('.',',')}</i></span><input type="number" min="0" step="any" data-calc="${i}" value="${calcV[i]??''}" placeholder="0"></label>`).join('')}
+   <div class="ctot"><b id="ctot">${String(tot).replace('.',',')} TP</b><span>${NEED.map(([l,n])=>`<em class="${tot>=n?'y':''}">${l} ${n}</em>`).join('')}</span></div>
+   <button class="ghost" id="cReset" style="margin-top:8px">Tühjenda</button></div>`;
+}
+
+function drawRules(){
+  $('#rTabs').innerHTML=RT.map(t=>`<button class="${t===rTab?'on':''}" data-rt="${esc(t)}">${esc(t)}</button>`).join('');
+  const txt=rText(rTab);$('#rEdit').textContent=rEditing?'✓ Valmis':'✎ Muuda';
+  $('#rBody').innerHTML=rEditing?`<textarea id="rTa" placeholder="Kleebi siia ${esc(rTab)} nõuded…">${esc(txt)}</textarea>`:
+    (txt?txt.split('\n').map(l=>{const t=l.trim();if(!t)return'';if(/^[•\-–]\s*/.test(t))return`<span class="li">${esc(t.replace(/^[•\-–]\s*/,''))}</span>`;if(/^\d+[.)]\s/.test(t))return`<span class="nr">${esc(t)}</span>`;if(/^→/.test(t))return`<span class="ex">${esc(t.replace(/^→\s*/,''))}</span>`;return`<span class="ttl">${esc(t)}</span>`}).join(''):
+     `<p style="color:var(--muted)">${esc(rTab)} reegleid pole veel lisatud. Vajuta „✎ Muuda“ ja kleebi need siia. Nõuded kirjuta nummerdatud ridadena (1., 2., …), siis tekib taotleja lehele kontrollnimekiri.</p>`);
+}
+function openRules(level){if(level&&RT.includes(level))rTab=level;rEditing=false;drawRules();$('#rules').classList.add('on');document.body.classList.add('rOn')}
+function closeRules(){$('#rules').classList.remove('on');document.body.classList.remove('rOn')}
+const toggleRules=lvl=>$('#rules').classList.contains('on')?closeRules():openRules(lvl);
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('modal'))e.target.classList.remove('on');
+  const tb=e.target.closest('.cst');if(tb){const id=tb.dataset.cr,i=tb.dataset.i,au=tb.dataset.auto,cyc=['y','q','n'];K.crit[id]=K.crit[id]||{};const curv=K.crit[id][i]||au;const nx=curv?cyc[(cyc.indexOf(curv)+1)%3]:'y';if(nx===au||(!au&&curv==='n'))delete K.crit[id][i];else K.crit[id][i]=nx;saveK();const a=A.find(x=>x.id===id);if(a)drawCard(a,true);return}
+  const t=e.target.closest('[data-card],[data-file],[data-pick],[data-pull],[data-rules],[data-jump],[data-close]');if(!t)return;
+  if(t.dataset.card)card(t.dataset.card);
+  else if(t.dataset.file)openFile(t.dataset.file,+t.dataset.i||0);
+  else if(t.dataset.pick)pickOne(t.dataset.pick);
+  else if(t.dataset.pull)pull(t.dataset.pull);
+  else if('rules' in t.dataset)openRules(t.dataset.rules);
+  else if('jump' in t.dataset){const el=t.dataset.jump?$('#tray-'+t.dataset.jump):$('#main');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(t.hasAttribute('data-close'))t.closest('.modal').classList.remove('on');
+});
+document.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.done){K.done[d.done]=t.checked;saveK();render()}
+  else if(d.g&&t.tagName==='SELECT'){K.groups[d.g]=t.value;K.order=[...K.order.filter(x=>x!==d.g),d.g];saveK();render()}
+  else if(d.as!==undefined)reassign(+d.as,t.value);
+});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d&&d.intro){K.intro[d.intro]=e.target.value;saveK()}if(d&&d.prob){K.prob[d.prob]=e.target.value;saveK()}});
+$('#vBack').onclick=back;$('#vPrev').onclick=()=>step(-1);$('#vNext2').onclick=()=>step(1);
+$('#vExt').onclick=()=>{if(vF&&!/\.docx$/i.test(vF.name))window.open(URL.createObjectURL(vF.blob),'aruanne')};
+$('#vDone').onclick=()=>{if(vA){K.done[vA.id]=true;saveK()}next()};
+$('#bNext').onclick=next;
+$('#bRules').onclick=()=>toggleRules();$('#vRules').onclick=()=>toggleRules(vA&&vA.requestedLevel);
+$('#rClose').onclick=closeRules;
+$('#rEdit').onclick=()=>{rEditing=!rEditing;drawRules();if(rEditing)$('#rTa').focus();else if(vA&&vMode==='card')drawCard(A.find(x=>x.id===vA.id)||vA,true)};
+$('#rTabs').onclick=e=>{const b=e.target.closest('[data-rt]');if(!b)return;rTab=b.dataset.rt;rEditing=false;drawRules()};
+$('#rBody').addEventListener('click',e=>{if(e.target.id==='cReset'){calcV={};drawRules()}});
+$('#rBody').addEventListener('input',e=>{if(e.target.dataset.calc!==undefined){calcV[e.target.dataset.calc]=e.target.value;const tot=Math.round(CALC.reduce((s,[,k],i)=>s+(+calcV[i]||0)*k,0)*10)/10;$('#ctot').textContent=String(tot).replace('.',',')+' TP';[...document.querySelectorAll('.ctot em')].forEach((el,i)=>el.classList.toggle('y',tot>=NEED[i][1]));return}if(e.target.id==='rTa'){K.rules=K.rules||{};K.rules[rTab]=e.target.value;saveK()}});
+$('#impFileB').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';
+  let d;try{const txt=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f)});d=JSON.parse(txt)}catch(x){$('#impFileS').textContent='Fail pole korrektne JSON';return}
+  const list=Array.isArray(d)?d:(d.applicants||[]);const over=$('#impOver').checked;let ok=0;const miss=[];const ops=[];
+  for(const x of list){const pr=x.assessmentProfile||x.profile;if(!pr)continue;
+    const a=A.find(y=>y.id===x.id)||match(x.name||'');if(!a){miss.push(x.name||x.id);continue}ok++;
+    const {sources,...keep}=pr;ops.push([a.id,JSON.parse(JSON.stringify(keep))]);P.set(a.id,keep);
+  }
+  $('#impFileS').textContent='Salvestan pilve…';
+  try{for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([id,v])=>b.set(db.collection('komisjon').doc('p_'+id),v));await b.commit()}
+    saveK();render();$('#impFileS').textContent='';
+    $('#impRes').innerHTML=`<p class="okc">✓ Profiilid lisatud ${ok} taotlejale. Raamid arvestavad nüüd nii Halduse hindajate otsust kui sinu kaustade jaotust (rangem kehtib).</p>`+(miss.length?`<p class="warnc">Ei leidnud (${miss.length}): ${miss.map(esc).join(', ')}</p>`:'');
+  }catch(x){$('#impFileS').textContent='⚠ '+(x.code||x.message)}
+};
+$('#bImp').onclick=()=>{$('#impRes').innerHTML='';$('#mImp').classList.add('on')};$('#impGo').onclick=doImport;
+$('#bFiles').onclick=()=>{renderFl();$('#mFiles').classList.add('on')};
+$('#bDlAll').onclick=dlAll;
+$('#fl').addEventListener('click',e=>{if(e.target.id!=='upMissing')return;let n=0;for(const a of docket())for(const r of FM.get(a.id)||[])if(!((K.files||{})[a.id]||[]).some(c=>c.n===r.name)){queueUp(a.id,r,true);n++}e.target.disabled=true;e.target.textContent=`☁ Laen ${n} faili…`});
+$('#bPick').onclick=()=>$('#fIn').click();$('#bDir').onclick=()=>$('#dIn').click();
+$('#fIn').onchange=e=>addFiles(e.target.files);$('#dIn').onchange=e=>addFiles(e.target.files);
+$('#oneIn').onchange=e=>{const f=e.target.files[0];if(f&&oneFor){const rec={name:f.name,type:f.type,blob:f};attach(oneFor,rec);queueUp(oneFor,rec);render();card(oneFor)}};
+$('#bClrF').onclick=()=>{FM.clear();log.length=0;idb().then(d=>d.transaction('files','readwrite').objectStore('files').clear()).catch(()=>{});renderFl();render();toast('Aruanded sellest arvutist eemaldatud')};
+const dz=$('#dz');dz.ondragover=e=>{e.preventDefault();dz.classList.add('hov')};dz.ondragleave=()=>dz.classList.remove('hov');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('hov');addFiles(e.dataTransfer.files)};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const m=document.querySelector('.modal.on');if(m)m.classList.remove('on');else if($('#rules').classList.contains('on'))closeRules();else if($('#view').classList.contains('on'))back();return}
+  if(typing()||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.modal.on'))return;
+  const inView=$('#view').classList.contains('on');
+  if(e.key==='/'){e.preventDefault();inView?openFind():$('#q').focus();return}
+  if(/^[fF]$/.test(e.key)){e.preventDefault();toggleFS();return}
+  if(/^[nN]$/.test(e.key)){e.preventDefault();next()}
+  else if(/^[rR]$/.test(e.key))toggleRules(vA&&inView?vA.requestedLevel:undefined);
+  else if(e.key==='ArrowRight'&&inView&&vMode==='card'){e.preventDefault();step(1)}
+  else if(e.key==='ArrowLeft'&&inView&&vMode==='card'){e.preventDefault();step(-1)}
+  else if(/^[dD]$/.test(e.key)&&cur){K.done[cur]=!K.done[cur];saveK();render();if(vA&&vA.id===cur){bar(vA,vMode);if(vMode==='card')drawCard(vA,true)}}
+});
+let dragId=null;
+document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('.r[data-id]');if(r){dragId=r.dataset.id;e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragover',e=>{if(!dragId)return;const r=e.target.closest('.r[data-id],.drop');if(!r)return;e.preventDefault();document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));r.classList.add('over')});
+document.addEventListener('drop',e=>{
+  if(!dragId)return;const r=e.target.closest('.r[data-id],.drop');document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+  if(!r){dragId=null;return}e.preventDefault();
+  const D=docket().map(a=>a.id).filter(id=>id!==dragId);
+  if(r.dataset.id){const tg=A.find(x=>x.id===r.dataset.id);K.groups[dragId]=grp(tg);D.splice(D.indexOf(tg.id),0,dragId)}else{K.groups[dragId]=r.dataset.g;D.push(dragId)}
+  K.order=D;dragId=null;saveK();render();
+});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'))});
+
+/* ---------- fullscreen ---------- */
+function toggleFS(){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const el=d.documentElement;const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el).catch?.(()=>toast('Täisekraan ei avanenud — vajuta F11'));else toast('Vajuta F11')}}
+document.querySelectorAll('.fsb').forEach(b=>b.onclick=toggleFS);
+const fsSync=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);document.querySelectorAll('.fsb').forEach(b=>{b.innerHTML=on?'✕ Välju täisekraanist':(b.closest('.vbar')?'⛶':'⛶ Täisekraan')});document.body.classList.toggle('fs',on)};
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+
+/* ---------- assessors ---------- */
+function drawAss(){
+  const R=A.filter(ready),names=[...new Set(R.flatMap(a=>[a.assessor1,a.assessor2]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'et'));
+  $('#assList').innerHTML=names.map(n=>{const it=R.filter(a=>a.assessor1===n||a.assessor2===n),d=it.filter(a=>K.done[a.id]).length,pk=!!(K.later||{})[n];
+    return `<div class="al${pk?' park':''}"><b>${esc(n)}</b><small>${it.length} taotlejat · ${d} läbitud</small><button class="ghost" data-asshow="${esc(n)}">Näita</button><button class="${pk?'':'ghost'}" data-aspark="${esc(n)}">${pk?'▶ Nüüd':'⏸ Hiljem'}</button></div>`}).join('');
+}
+$('#bAss').onclick=()=>{drawAss();$('#mAss').classList.add('on')};
+$('#assList').addEventListener('click',e=>{
+  const sh=e.target.closest('[data-asshow]'),pk=e.target.closest('[data-aspark]');
+  if(sh){asF=sh.dataset.asshow;$('#mAss').classList.remove('on');render();window.scrollTo({top:0,behavior:'smooth'})}
+  if(pk){const n=pk.dataset.aspark;K.later=K.later||{};if(K.later[n])delete K.later[n];else K.later[n]=true;saveK();drawAss();render();toast(K.later[n]?`${n}: taotlejad tõstetud lõppu (Hiljem)`:`${n}: taotlejad tagasi oma raamides`)}
+});
+document.addEventListener('click',e=>{if(e.target.id==='asClr'){asF='';render()}});
+
+/* ---------- search ---------- */
+$('#q').addEventListener('input',()=>render());
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){const qq=norm($('#q').value);const a=docket().find(a=>norm(nameOf(a)+' '+a.assessor1+' '+a.assessor2).includes(qq));if(a)card(a.id)}if(e.key==='Escape'){$('#q').value='';render();$('#q').blur()}});
+let fSel=0,fList=[];
+function findDraw(){
+  const qq=norm($('#fq').value);const D=docket();
+  fList=(qq?D.filter(a=>norm(nameOf(a)).includes(qq)||norm(a.assessor1+' '+a.assessor2).includes(qq)):D.filter(a=>!K.done[a.id])).slice(0,9);
+  fSel=Math.min(fSel,Math.max(0,fList.length-1));
+  const hl=t=>{if(!qq)return esc(t);const n=norm(t),i=n.indexOf(qq);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+qq.length))+'</mark>'+esc(t.slice(i+qq.length))};
+  $('#fres').innerHTML=fList.length?fList.map((a,i)=>`<div class="fr${i===fSel?' on':''}" data-fi="${i}">${av(a)}<b>${hl(nameOf(a))}</b>${K.done[a.id]?' <span class="pill ok">✓</span>':''}<span class="meta2">${esc(GROUPS.find(g=>g.k===grp(a)).lab)} · ${esc(a.requestedLevel||'')}</span></div>`).join(''):'<p style="color:var(--muted);padding:10px">Ei leidnud</p>';
+}
+function openFind(){$('#mFind').classList.add('on');$('#fq').value='';fSel=0;findDraw();setTimeout(()=>$('#fq').focus(),30)}
+$('#vFind').onclick=openFind;
+$('#fq').addEventListener('input',()=>{fSel=0;findDraw()});
+$('#fq').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();fSel=Math.min(fSel+1,fList.length-1);findDraw()}
+  else if(e.key==='ArrowUp'){e.preventDefault();fSel=Math.max(fSel-1,0);findDraw()}
+  else if(e.key==='Enter'&&fList[fSel]){$('#mFind').classList.remove('on');card(fList[fSel].id)}
+});
+$('#fres').addEventListener('click',e=>{const r=e.target.closest('[data-fi]');if(r){$('#mFind').classList.remove('on');card(fList[+r.dataset.fi].id)}});
+
+/* ---------- auth + listeners ---------- */
+function gate(msg,out){$('#gate').classList.add('on');$('#gMsg').innerHTML=msg;$('#gLogin').hidden=!!out;$('#gOut').hidden=!out}
+firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();
+$('#gLogin').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});firebase.auth().signInWithPopup(p).catch(e=>gate('Sisselogimine ebaõnnestus: '+esc(e.code||e.message)))};
+$('#gOut').onclick=$('#bOut').onclick=()=>firebase.auth().signOut().then(()=>location.reload());
+let started=false;
+firebase.auth().onAuthStateChanged(async u=>{
+  if(!u){gate("Logi sisse oma Google'i kontoga.");return}
+  me=(u.email||'').toLowerCase();
+  if(!OMANIKUD.includes(me)){gate(`Kontol <b>${esc(u.email)}</b> pole ligipääsu.`,true);return}
+  $('#gate').classList.remove('on');if(started)return;started=true;
+  await floadAll();
+  const fail=e=>{console.error(e);cl('⚠ '+(e.code||e.message),1)};
+  db.collection('applicants').onSnapshot(s=>{A=s.docs.map(d=>({id:d.id,...d.data()}));cl('☁ Sünkroonis '+hhmm());rerender()},fail);
+  db.collection('komisjon').doc('esitlus').onSnapshot(d=>{if(kT||d.metadata.hasPendingWrites)return;const v=d.exists?d.data():{};K={groups:v.groups||{},order:v.order||[],done:v.done||{},intro:v.intro||{},prob:v.prob||{},rules:v.rules||{},crit:v.crit||{},files:v.files||{},later:v.later||{},gv:v.gv||0};if(K.gv<2){K.groups={};K.gv=2;saveK()}rerender();if(!rEditing&&$('#rules').classList.contains('on'))drawRules()},fail);
+  const DID=firebase.firestore.FieldPath.documentId();
+  db.collection('komisjon').where(DID,'>=','p_').where(DID,'<','p`').onSnapshot(s=>{s.docChanges().forEach(c=>{const id=c.doc.id.slice(2);c.type==='removed'?P.delete(id):P.set(id,c.doc.data())});rerender()},fail);
+});
+}
+</script>
+</body>
+</html>
