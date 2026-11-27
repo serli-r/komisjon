@@ -56,6 +56,8 @@ details.card[open]>summary{margin-bottom:12px}
 .pill.ok{background:#5fd38a1f;color:var(--ok)}.pill.warn{background:#ffa94d1f;color:var(--warn)}.pill.bad{background:#ff6b6b22;color:var(--bad)}
 .lt textarea{min-height:70px}
 .lt textarea.empty{border-color:#ffa94d88}
+.lt textarea.chk{border-color:#ff6b6b;background:#ff6b6b0d}
+.chkn{color:var(--bad);font-size:12px;margin-top:4px}
 .pv{white-space:pre-wrap;background:#111114;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-top:8px;display:none}
 .lt.pvon .pv{display:block}
 .filt{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
@@ -85,6 +87,7 @@ details.card[open]>summary{margin-bottom:12px}
   <div class="tools">
     <span class="cl" id="cl">⟳ Ühendan…</span>
     <label class="cl">Postiprogramm <select id="client" style="width:auto;display:inline-block;margin-left:4px"><option value="gmail">Gmail</option><option value="outlook">Outlook (veeb)</option><option value="mailto">Arvuti postiprogramm</option></select></label>
+    <button class="ghost" id="bSelImp">⇣ Impordi selgitused</button><input type="file" id="selFile" accept=".json" hidden>
     <button class="ghost" id="bCsv">⇩ CSV</button>
     <button class="ghost" id="bOut">⎋</button>
   </div>
@@ -228,7 +231,7 @@ function render(){
     return `<div class="lt${sent?' sent':''}" data-id="${esc(a.id)}"><div class="who"><b>${esc(nameOf(a))}</b><small>${esc(a.email)}</small>
       <div class="flow"><span class="pill">${esc(roman(a.requestedLevel)||'—')}</span>→<span class="pill ${c}">${esc(roman(a.finalDecision))}</span><span class="pill ${c}">${lab}</span></div>
       <div class="row"><button data-open="${esc(a.id)}"${sel.trim()?'':' title="Selgitus on tühi"'}>✉ Ava kiri</button><button class="ghost" data-pv="${esc(a.id)}">👁 Eelvaade</button><button class="${sent?'okb':'ghost'}" data-sent="${esc(a.id)}">${sent?'✓ Saadetud':'Märgi saadetuks'}</button></div></div>
-      <div><textarea class="${sel.trim()?'':'empty'}" data-sel="${esc(a.id)}" placeholder="Kirjuta otse taotlejale, nt: Teie esitatud koolitustest jäi kutse- ja erialaseid 230 TP, Õde IV jaoks on vaja vähemalt 250 TP…">${esc(sel)}</textarea><div class="pv">${esc(fill(tplOf(a),a))}</div></div></div>`}).join('')||'<p class="miss">Siin pole kedagi.</p>';
+      <div><textarea class="${!sel.trim()?'empty':/\[KONTROLLI/i.test(sel)?'chk':''}" data-sel="${esc(a.id)}" placeholder="Kirjuta otse taotlejale, nt: Teie esitatud koolitustest jäi kutse- ja erialaseid 230 TP, Õde IV jaoks on vaja vähemalt 250 TP…">${esc(sel)}</textarea>${/\[KONTROLLI/i.test(sel)?'<div class="chkn">⚠ Selgituses on [KONTROLLI…] märge — täpsusta ja kustuta see enne saatmist</div>':''}<div class="pv">${esc(fill(tplOf(a),a))}</div></div></div>`}).join('')||'<p class="miss">Siin pole kedagi.</p>';
   // missing
   const noDec=A.filter(a=>kind(a)==='none'),noMail=A.filter(a=>kind(a)!=='none'&&!a.email);
   $('#miss').innerHTML=(noDec.length?`<p><b>Lõppotsus puudu või „Lahtine“ (${noDec.length}):</b> ${noDec.map(a=>esc(nameOf(a))).join(', ')}</p>`:'<p>✓ Kõigil on lõppotsus.</p>')+(noMail.length?`<p style="margin-top:6px"><b>E-post puudu (${noMail.length}):</b> ${noMail.map(a=>esc(nameOf(a))).join(', ')}</p>`:'');
@@ -251,11 +254,16 @@ document.addEventListener('click',e=>{
   if(d.bopen){const g=grpOf(d.bopen);openMail({bcc:g.map(a=>a.email).join(','),subj:set('subj'),body:fill(set('ok'),null,d.bopen)})}
   else if(d.bcopy)copy(grpOf(d.bcopy).map(a=>a.email).join('; '));
   else if(d.bsent){S.bsent[d.bsent]=!S.bsent[d.bsent];save();render()}
-  else if(d.open){const a=A.find(x=>x.id===d.open);if(!selOf(a).trim()&&!confirm('Selgitus on tühi. Avan kirja ikkagi?'))return;openMail({to:a.email,subj:set('subj'),body:fill(tplOf(a),a)})}
+  else if(d.open){const a=A.find(x=>x.id===d.open);if(/\[KONTROLLI/i.test(selOf(a))){toast('Selgituses on veel [KONTROLLI…] märge');return}if(!selOf(a).trim()&&!confirm('Selgitus on tühi. Avan kirja ikkagi?'))return;openMail({to:a.email,subj:set('subj'),body:fill(tplOf(a),a)})}
   else if(d.pv)t.closest('.lt').classList.toggle('pvon');
   else if(d.sent){S.sent[d.sent]=!S.sent[d.sent];save();render()}
   else if(d.f){filt=d.f;render()}
 });
+$('#bSelImp').onclick=()=>$('#selFile').click();
+$('#selFile').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result),m=d.selgitused||d;let n=0,skip=0;
+    for(const [id,t] of Object.entries(m)){if(!A.some(a=>a.id===id))continue;const cur=S.id in S.sel?'':(S.sel[id]??'');if(S.sel[id]&&S.sel[id].trim()&&S.sel[id]!==(A.find(a=>a.id===id).notes||'')){skip++;continue}S.sel[id]=t;n++}
+    save();render();toast(`Selgitused lisatud: ${n}`+(skip?` · ${skip} jäeti puutumata (sinu enda tekst)`:''))}catch(x){toast('Fail pole korrektne')}};r.readAsText(f)};
 $('#bCsv').onclick=()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
   const rows=[['Eesnimi','Perekonnanimi','E-post','Taotletud','Lõppotsus','Liik','Selgitus','Saadetud']].concat(A.filter(a=>kind(a)!=='none').map(a=>[a.firstName,a.lastName,a.email,roman(a.requestedLevel),roman(a.finalDecision),kind(a)==='ok'?'Sai taotletud':KL[kind(a)][0],kind(a)==='ok'?'':selOf(a),(kind(a)==='ok'?S.bsent[a.finalDecision]:S.sent[a.id])?'jah':'']));
